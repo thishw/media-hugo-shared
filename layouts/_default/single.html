@@ -45,7 +45,11 @@
     {{- $mt := .Params.media_type -}}
     {{- if or (eq $mt "news") (eq $mt "local_business") (eq $mt "webpage") -}}
     {{- /* Syndicator 매체: pulse 검증 로직 — main-entity JSON-LD 정확히 1개, breadcrumb JSON-LD 포함(카테고리 존재 시) */ -}}
-    {{- $org := dict "@type" "Organization" "name" site.Title "url" site.BaseURL -}}
+    {{- $orgType := cond (eq site.Params.home_layout "magazine") "NewsMediaOrganization" "Organization" -}}
+    {{- $org := dict "@type" $orgType "name" site.Title "url" site.BaseURL -}}
+    {{- $edPage := site.GetPage "/editorial-standards" -}}
+    {{- if not $edPage }}{{- $edPage = (index hugo.Sites 0).GetPage "/editorial-standards" -}}{{ end -}}
+    {{- with $edPage }}{{ $org = merge $org (dict "publishingPrinciples" .Permalink) }}{{ end -}}
     {{- /* A named editor can be distinct from the publication credited as author. */ -}}
     {{- $author := $org -}}
     {{- with site.Params.author -}}
@@ -77,11 +81,36 @@
       {{- $schema = merge $article (dict "@type" "NewsArticle") -}}
       {{- with .Params.news -}}
         {{- with .dateline }}{{ $schema = merge $schema (dict "dateline" .) }}{{ end -}}
-        {{- $names := .source_names | default slice -}}{{- $citations := slice -}}
+        {{- $sourceLabels := dict
+              "rss_yna_econ" "Yonhap News Agency"
+              "rss_mk" "Maeil Business Newspaper"
+              "rss_chosunbiz" "ChosunBiz"
+              "rss_hankyung" "The Korea Economic Daily"
+              "rss_hitnews" "Hit News"
+              "rss_newsis_culture" "Newsis"
+              "rss_mydaily_music" "MyDaily"
+              "dart_disclosure" "DART (Financial Supervisory Service)"
+              "dart_digest" "DART Weekly Filing Digest (FSS)"
+              "bok_rate_digest" "Bank of Korea (ECOS)"
+              "gov_press_mofe" "Ministry of Economy and Finance"
+              "gov_press_mohw" "Ministry of Health and Welfare"
+              "gov_press_mfds" "Ministry of Food and Drug Safety"
+              "gov_press_mcst" "Ministry of Culture, Sports and Tourism"
+              "kobis_boxoffice" "KOBIS (Korean Film Council)"
+              "kopis_performance" "KOPIS (Korea Arts Management Service)" -}}
+        {{- with site.Params.source_display_names }}{{ $sourceLabels = merge $sourceLabels . }}{{ end -}}
+        {{- $names := .source_names | default slice -}}{{- $citations := slice -}}{{- $seenUrls := slice -}}
         {{- range $i, $u := (.source_urls | default slice) -}}
-          {{- $c := dict "@type" "CreativeWork" "url" $u -}}
-          {{- if gt (len $names) $i }}{{ $c = merge $c (dict "name" (index $names $i)) }}{{ end -}}
-          {{- $citations = $citations | append $c -}}
+          {{- if not (in $seenUrls $u) -}}
+            {{- $seenUrls = $seenUrls | append $u -}}
+            {{- $c := dict "@type" "CreativeWork" "url" $u -}}
+            {{- if gt (len $names) $i -}}
+              {{- $rawName := index $names $i -}}
+              {{- $label := index $sourceLabels $rawName | default $rawName -}}
+              {{- $c = merge $c (dict "name" $label) -}}
+            {{- end -}}
+            {{- $citations = $citations | append $c -}}
+          {{- end -}}
         {{- end -}}
         {{- with $citations }}{{ $schema = merge $schema (dict "citation" .) }}{{ end -}}
       {{- end -}}

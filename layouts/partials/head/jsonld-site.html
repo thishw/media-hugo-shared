@@ -1,5 +1,11 @@
 {{- if .IsHome -}}
-{{- $data := dict "@context" "https://schema.org" "@type" "WebSite" "name" .Site.Title "url" .Site.BaseURL -}}
+{{- $orgType := cond (eq .Site.Params.home_layout "magazine") "NewsMediaOrganization" "Organization" -}}
+{{- $pub := dict "@type" $orgType "name" .Site.Title "url" .Site.BaseURL -}}
+{{- $edPage := .Site.GetPage "/editorial-standards" -}}
+{{- if not $edPage }}{{- $edPage = (index hugo.Sites 0).GetPage "/editorial-standards" -}}{{ end -}}
+{{- with $edPage }}{{ $pub = merge $pub (dict "publishingPrinciples" .Permalink) }}{{ end -}}
+{{- with .Site.Params.logo }}{{ $pub = merge $pub (dict "logo" (. | absURL)) }}{{ end -}}
+{{- $data := dict "@context" "https://schema.org" "@type" "WebSite" "name" .Site.Title "url" .Permalink "inLanguage" .Site.Language.Lang "publisher" $pub -}}
 {{- with .Site.Params.description }}{{ $data = merge $data (dict "description" .) }}{{ end -}}
 <script type="application/ld+json">
 {{ $data | jsonify (dict "indent" "  ") | safeJS }}
