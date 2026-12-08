@@ -19,8 +19,8 @@
   --text-muted: #666666;
   --text-meta: #6b6b6b;
   --text-result: #222222;
-  --text-caption: #8a8a8a;
-  --text-faint: #bbbbbb;
+  --text-caption: #666666;
+  --text-faint: #737373;
 
   --border: #e5e5e5;
   --border-soft: #e8e8e8;
@@ -545,7 +545,7 @@ details.sources li:last-child { margin-bottom: 0; }
 
 /* ── Term chips (post detail, show_term_chips 게이트) ──────────── */
 .post-terms { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.25rem 0 0; }
-.term-chip { font-size: 0.8rem; padding: 0.15rem 0.6rem; background: var(--surface-chip); border-radius: 999px; color: var(--text-nav); text-decoration: none; }
+.term-chip { font-size: 0.8rem; padding: 0.25rem 0.65rem; background: var(--surface-chip); border-radius: 999px; color: var(--text-nav); text-decoration: none; }
 .term-chip:hover { background: var(--surface-chip-hover); color: var(--link); }
 
 /* ── 글별 AI 일러스트 히어로 (show_hero 게이트, Syndicator D15) ── */
@@ -575,8 +575,8 @@ details.sources li:last-child { margin-bottom: 0; }
     --text-muted: #a6a6a6;
     --text-meta: #9e9e9e;
     --text-result: #e0e0e0;
-    --text-caption: #8d8d8d;
-    --text-faint: #6b6b6b;
+    --text-caption: #9e9e9e;
+    --text-faint: #8e8e8e;
 
     --border: #2a2a2a;
     --border-soft: #2c2c2c;
@@ -600,7 +600,11 @@ details.sources li:last-child { margin-bottom: 0; }
 }
 
 /* 편집 책임자 바이라인 (E-E-A-T) — site.Params.author 설정 사이트에서만 렌더된다 */
-.byline { font-size: .85rem; color: #6b6b6b; margin: .25rem 0 0; }
-.byline a { color: #6b6b6b; text-decoration: underline; }
+.byline { font-size: .85rem; color: var(--text-meta); margin: .25rem 0 0; }
+.byline a { color: var(--text-meta); text-decoration: underline; }
 .byline a:hover { color: var(--link-hover); }
 .byline-role::before { content: "· "; }
+
+/* 푸터 자매 매체 링크 터치 영역 확보 (WCAG 2.2 최소 24px) */
+.network-links p a { display: inline-block; padding: 0.25rem 0; }
+.network-links-latest li a { display: inline-block; padding: 0.3rem 0; }

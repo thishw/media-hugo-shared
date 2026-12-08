@@ -54,11 +54,29 @@
   {{ partial "head/jsonld-site.html" . }}
   {{ partial "head/search-verification.html" . }}
   {{ partial "head/adsense.html" . }}
-  {{ $css := resources.Get "css/main.css" | resources.Minify }}
-  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+  {{- $css := resources.Get "css/main.css" | resources.Minify -}}
+  <style>{{ $css.Content | safeCSS }}</style>
   {{- partial "head/accent-color.html" . }}
   {{- if and .IsHome (eq site.Params.home_layout "magazine") }}
   {{- partial "head/home-magazine-style.html" . }}
+  {{- end }}
+  {{- /* LCP 히어로 이미지 사전 로드 — 실제 화면에 fetchpriority="high"로 렌더되는 동일 URL만 지정 */ -}}
+  {{- $lcpSrc := "" -}}
+  {{- if and .IsPage (eq .Section "posts") .Params.og_image site.Params.show_hero -}}
+    {{- $lcpSrc = .Params.og_image -}}
+  {{- else if and .IsHome (eq site.Params.home_layout "magazine") -}}
+    {{- $magPager := .Paginate (where .Site.RegularPages "Section" "posts") -}}
+    {{- if and (eq $magPager.PageNumber 1) (gt (len $magPager.Pages) 0) -}}
+      {{- with (index $magPager.Pages 0).Params.og_image }}{{ $lcpSrc = . }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $lcpSrc -}}
+    {{- $lcpWebp := printf "%s.webp" (strings.TrimSuffix (path.Ext .) .) -}}
+    {{- if fileExists (path.Join "static" $lcpWebp) -}}
+  <link rel="preload" as="image" href="{{ $lcpWebp | absURL }}" type="image/webp" fetchpriority="high">
+    {{- else -}}
+  <link rel="preload" as="image" href="{{ . | absURL }}" fetchpriority="high">
+    {{- end -}}
   {{- end }}
 </head>
 <body>
@@ -68,7 +86,20 @@
       {{- /* 다크 워드마크는 params.logo_dark 가 있을 때만 <picture> 로 분기한다 —
              자산이 없는 매체는 라이트 로고 그대로(폴백). 다크 배경이 실존하게 된
              뒤의 복원이라 2440b13(다크 배경 없이 스왑) 문제는 재발하지 않는다. */ -}}
-      {{ $logo := site.Params.logo }}{{ $logoDark := site.Params.logo_dark }}<a class="site-title" href="{{ .Site.Home.RelPermalink }}">{{ if $logo }}{{ if $logoDark }}<picture><source srcset="{{ $logoDark }}" media="(prefers-color-scheme: dark)"><img class="site-logo" src="{{ $logo }}" alt="{{ .Site.Title }}"></picture>{{ else }}<img class="site-logo" src="{{ $logo }}" alt="{{ .Site.Title }}">{{ end }}{{ else }}{{ .Site.Title }}{{ end }}</a>
+      {{ $logo := site.Params.logo }}{{ $logoDark := site.Params.logo_dark }}
+      {{- $logoW := 0 }}{{- $logoH := 38 -}}
+      {{- with $logo -}}
+        {{- $logoFile := path.Join "static" (strings.TrimPrefix "/" .) -}}
+        {{- if fileExists $logoFile -}}
+          {{- $svg := readFile $logoFile -}}
+          {{- with (findRESubmatch `viewBox=["'][\d.]+\s+[\d.]+\s+([\d.]+)\s+([\d.]+)["']` $svg 1) -}}
+            {{- $vbW := float (index (index . 0) 1) -}}
+            {{- $vbH := float (index (index . 0) 2) -}}
+            {{- if gt $vbH 0.0 -}}{{- $logoW = int (math.Round (mul 38.0 (div $vbW $vbH))) -}}{{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      <a class="site-title" href="{{ .Site.Home.RelPermalink }}">{{ if $logo }}{{ if $logoDark }}<picture><source srcset="{{ $logoDark }}" media="(prefers-color-scheme: dark)"><img class="site-logo" src="{{ $logo }}" alt="{{ .Site.Title }}"{{ if gt $logoW 0 }} width="{{ $logoW }}" height="{{ $logoH }}"{{ end }}></picture>{{ else }}<img class="site-logo" src="{{ $logo }}" alt="{{ .Site.Title }}"{{ if gt $logoW 0 }} width="{{ $logoW }}" height="{{ $logoH }}"{{ end }}>{{ end }}{{ else }}{{ .Site.Title }}{{ end }}</a>
       {{- with site.Menus.main }}
       <div class="nav-menu">
         {{ partial "menu.html" (dict "page" $ "menuEntries" .) }}

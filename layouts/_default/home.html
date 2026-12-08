@@ -89,7 +89,7 @@
     </a>
     {{ with .Description }}<p class="post-desc">{{ . }} <a class="post-more" href="{{ $permalink }}">{{ site.Params.label_read_more | default "더 읽기 →" }}</a></p>{{ end }}
     {{- with $thumb }}
-    <a class="post-thumb" href="{{ $permalink }}" tabindex="-1" aria-hidden="true"><img src="{{ . | absURL }}" alt="" width="320" height="180" loading="lazy" decoding="async"></a>
+    <a class="post-thumb" href="{{ $permalink }}" tabindex="-1" aria-hidden="true">{{ partial "magazine-image.html" (dict "src" . "width" 320 "height" 180) }}</a>
     {{- end }}
   </li>
   {{ end }}
