@@ -81,23 +81,38 @@
       {{- $schema = merge $article (dict "@type" "NewsArticle") -}}
       {{- with .Params.news -}}
         {{- with .dateline }}{{ $schema = merge $schema (dict "dateline" .) }}{{ end -}}
+        {{- /*
+          이 맵은 This-HW/syndicator src/syndicator/ingest/sources.py의 display_name 사본이다(2026-12-08 기준).
+          소스를 추가하면 여기도 같이 고친다.
+          맵에 없는 슬러그는 원문 그대로 나간다.
+        */ -}}
         {{- $sourceLabels := dict
-              "rss_yna_econ" "Yonhap News Agency"
-              "rss_mk" "Maeil Business Newspaper"
-              "rss_chosunbiz" "ChosunBiz"
-              "rss_hankyung" "The Korea Economic Daily"
-              "rss_hitnews" "Hit News"
-              "rss_newsis_culture" "Newsis"
-              "rss_mydaily_music" "MyDaily"
               "dart_disclosure" "DART (Financial Supervisory Service)"
-              "dart_digest" "DART Weekly Filing Digest (FSS)"
-              "bok_rate_digest" "Bank of Korea (ECOS)"
+              "fsc_stock_price" "Financial Services Commission (Stock Price Data)"
               "gov_press_mofe" "Ministry of Economy and Finance"
               "gov_press_mohw" "Ministry of Health and Welfare"
               "gov_press_mfds" "Ministry of Food and Drug Safety"
-              "gov_press_mcst" "Ministry of Culture, Sports and Tourism"
+              "tourapi_eng" "Korea Tourism Organization (TourAPI)"
+              "mois_restaurant" "Ministry of the Interior and Safety (Local Licensing Data)"
               "kobis_boxoffice" "KOBIS (Korean Film Council)"
-              "kopis_performance" "KOPIS (Korea Arts Management Service)" -}}
+              "kopis_performance" "KOPIS (Korea Arts Management Service)"
+              "dart_digest" "DART weekly filing digest (FSS)"
+              "bok_rate_digest" "Bank of Korea (ECOS)"
+              "gov_press_mcst" "Ministry of Culture, Sports and Tourism"
+              "naver_news_api" "Naver News"
+              "rss_yna_econ" "Yonhap News Agency"
+              "rss_hankyung" "The Korea Economic Daily"
+              "rss_mk" "Maeil Business Newspaper"
+              "rss_chosunbiz" "ChosunBiz"
+              "rss_hitnews" "HitNews"
+              "gov_press_fsc" "Financial Services Commission"
+              "rss_newsen" "Newsen"
+              "rss_mydaily_star" "MyDaily (Star)"
+              "rss_mydaily_music" "MyDaily (Music)"
+              "rss_mydaily_movie" "MyDaily (Movie)"
+              "rss_hankyung_entertainment" "The Korea Economic Daily (Entertainment)"
+              "rss_newsis_entertain" "Newsis (Entertainment)"
+              "rss_newsis_culture" "Newsis (Culture)" -}}
         {{- with site.Params.source_display_names }}{{ $sourceLabels = merge $sourceLabels . }}{{ end -}}
         {{- $names := .source_names | default slice -}}{{- $citations := slice -}}{{- $seenUrls := slice -}}
         {{- range $i, $u := (.source_urls | default slice) -}}
