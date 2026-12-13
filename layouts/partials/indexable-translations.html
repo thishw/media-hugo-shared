@@ -1,0 +1,8 @@
+{{- /* Use the same eligibility rules as sitemap entries for both hreflang outputs. */ -}}
+{{- $translations := slice -}}
+{{- range .AllTranslations -}}
+  {{- if not (or (partial "is-noindex.html" .) (partial "is-google-pruned.html" .)) -}}
+    {{- $translations = $translations | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- return $translations -}}

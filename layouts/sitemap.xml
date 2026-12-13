@@ -14,9 +14,12 @@
     <priority>{{ .Sitemap.Priority }}</priority>
     {{- end }}
     {{- if .IsTranslated }}
-    {{- range .AllTranslations }}
+      {{- $translations := partial "indexable-translations.html" . }}
+      {{- if gt (len $translations) 1 }}
+        {{- range $translations }}
     <xhtml:link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}" />
-    {{- end }}
+        {{- end }}
+      {{- end }}
     {{- end }}
   </url>
   {{- end }}
