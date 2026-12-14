@@ -19,7 +19,7 @@
 {{- /* alt은 이미지 설명이므로 사이트명 접미사가 붙은 $title이 아니라 글 제목을 쓴다
        (본문 히어로 <img alt>과 동일 값 — 두 곳이 어긋나지 않게). with 블록 안에서는
        `.`이 이미지 문자열이므로 페이지 컨텍스트를 미리 담아둔다. */ -}}
-{{- $imgAlt := cond .IsHome .Site.Title .Title -}}
+{{- $imgAlt := cond .IsHome .Site.Title (partial "term-title.html" .) -}}
 {{- with $img }}
 <meta property="og:image" content="{{ . | absURL }}">
 <meta property="og:image:alt" content="{{ $imgAlt }}">

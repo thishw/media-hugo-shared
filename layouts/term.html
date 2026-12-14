@@ -1,5 +1,5 @@
 {{ define "main" }}
-<h1>{{ .Title }}</h1>
+<h1>{{ partial "term-title.html" . }}</h1>
 {{ with .Content }}<div class="term-intro">{{ . }}</div>{{ end }}
 <p class="term-back"><a href="{{ .Parent.Permalink }}">{{ site.Params.label_all_categories | default "← 모든 카테고리" }}</a></p>
 {{- /* 2026-12-14: 카테고리 term이 페이지네이션 없이 전 글을 냈다(pulse corporate--governance 43편·58KB, 계속 증가).

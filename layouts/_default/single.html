@@ -4,7 +4,7 @@
     {{ $catPage := "" }}{{ with .GetTerms "categories" }}{{ $catPage = index . 0 }}{{ end }}
     <nav class="breadcrumb" aria-label="breadcrumb">
       <a href="{{ site.Home.RelPermalink }}">{{ site.Params.label_home | default "홈" }}</a>
-      {{ with $catPage }} <span class="crumb-sep">›</span> <a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+      {{ with $catPage }} <span class="crumb-sep">›</span> <a href="{{ .RelPermalink }}">{{ partial "term-title.html" . }}</a>{{ end }}
     </nav>
     <h1>{{ .Title }}</h1>
     {{ if eq .Section "posts" }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format (site.Params.date_format | default "2006-01-02") }}</time>
@@ -160,7 +160,7 @@
         "@context" "https://schema.org" "@type" "BreadcrumbList"
         "itemListElement" (slice
           (dict "@type" "ListItem" "position" 1 "name" (site.Params.label_home | default "홈") "item" site.Home.Permalink)
-          (dict "@type" "ListItem" "position" 2 "name" $catPage.Title "item" $catPage.Permalink)
+          (dict "@type" "ListItem" "position" 2 "name" (partial "term-title.html" $catPage) "item" $catPage.Permalink)
           (dict "@type" "ListItem" "position" 3 "name" .Title))
       | jsonify | safeJS }}
     </script>
@@ -173,7 +173,7 @@
         "@type" "BreadcrumbList"
         "itemListElement" (slice
           (dict "@type" "ListItem" "position" 1 "name" (site.Params.label_home | default "홈") "item" site.Home.Permalink)
-          (dict "@type" "ListItem" "position" 2 "name" $catPage.Title "item" $catPage.Permalink)
+          (dict "@type" "ListItem" "position" 2 "name" (partial "term-title.html" $catPage) "item" $catPage.Permalink)
           (dict "@type" "ListItem" "position" 3 "name" .Title))
       | jsonify | safeJS }}
     </script>
@@ -226,7 +226,7 @@
     {{- if eq .Section "posts" }}{{ partial "disclaimer.html" . }}{{- end }}
     {{- if site.Params.show_term_chips }}
 <div class="post-terms">
-  {{ range .GetTerms "categories" }}<a class="term-chip" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+  {{ range .GetTerms "categories" }}<a class="term-chip" href="{{ .RelPermalink }}">{{ partial "term-title.html" . }}</a>{{ end }}
   {{ if site.Taxonomies.keywords }}{{ range .GetTerms "keywords" }}<a class="term-chip" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}
 </div>
     {{- end }}

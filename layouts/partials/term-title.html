@@ -1,0 +1,15 @@
+{{- /*
+  카테고리 표시명 (2026-12-14). 입력: 페이지. 반환: 표시할 제목 문자열.
+  카테고리 term 페이지이고 그 언어의 site.Params.category_names 표에 term URL 슬러그(예: "markets--stocks")가
+  있으면 그 표시명을, 아니면 .Title 을 돌려준다. **표시만** 바꾼다 — URL·taxonomy 키·번역 짝·noindex 정책은 그대로다.
+  배경: pulse·wave의 /ko/ 페이지에 카테고리명이 영어로 나왔다. content/categories/<term>/_index.ko.md 방식은
+  en/ko term 짝을 깨서(hreflang 소실·noindex) 쓰지 않는다. 표가 없는 사이트는 지금과 바이트 동일하다.
+*/ -}}
+{{- $t := .Title -}}
+{{- if and (eq .Kind "term") (eq .Data.Plural "categories") -}}
+  {{- with site.Params.category_names -}}
+    {{- $slug := path.Base (strings.TrimSuffix "/" $.RelPermalink) -}}
+    {{- with index . $slug }}{{ $t = . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $t -}}

@@ -8,7 +8,7 @@
 
 {{ if and (eq $paginator.PageNumber 1) (gt (len $paginator.Pages) 0) }}
   {{ $hero := index $paginator.Pages 0 }}
-  {{ $heroCategory := "" }}{{ with $hero.GetTerms "categories" }}{{ $heroCategory = (index . 0).Title }}{{ end }}
+  {{ $heroCategory := "" }}{{ with $hero.GetTerms "categories" }}{{ $heroCategory = partial "term-title.html" (index . 0) }}{{ end }}
   {{ $heroExcerpt := $hero.Description | default $hero.Summary | plainify }}
   <article class="magazine-hero">
     <a class="magazine-hero-link" href="{{ $hero.RelPermalink }}">
@@ -27,7 +27,7 @@
 {{ with $gridPages }}
 <div class="magazine-grid">
   {{ range . }}
-  {{ $cardCategory := "" }}{{ with .GetTerms "categories" }}{{ $cardCategory = (index . 0).Title }}{{ end }}
+  {{ $cardCategory := "" }}{{ with .GetTerms "categories" }}{{ $cardCategory = partial "term-title.html" (index . 0) }}{{ end }}
   <article class="magazine-card{{ if .Params.og_image }} has-image{{ end }}">
     <a class="magazine-card-link" href="{{ .RelPermalink }}">
       {{ with .Params.og_image }}{{ partial "magazine-image.html" (dict "src" . "class" "magazine-card-image" "width" 640 "height" 360 "sizes" "(max-width: 600px) 100vw, (max-width: 900px) 50vw, 350px") }}{{ end }}
@@ -49,7 +49,7 @@
       {{ $termPage := .Page }}
       <section class="magazine-category-section">
         <header class="magazine-category-header">
-          <h2>{{ $termPage.Title }}</h2>
+          <h2>{{ partial "term-title.html" $termPage }}</h2>
           <a href="{{ $termPage.RelPermalink }}">{{ site.Params.label_view_all | default "View all →" }}</a>
         </header>
         <div class="magazine-mini-grid">

@@ -13,7 +13,8 @@
   {{- if gt $pageNum 1 }}{{ $canonical = $pager.URL | absURL }}{{ end -}}
   {{- .Store.Set "canonical" $canonical -}}
   {{- .Store.Set "page_num" $pageNum -}}
-  {{- $title := cond .IsHome .Site.Title (printf "%s | %s" .Title .Site.Title) -}}
+  {{- $pageTitle := partial "term-title.html" . -}}
+  {{- $title := cond .IsHome .Site.Title (printf "%s | %s" $pageTitle .Site.Title) -}}
   {{- if gt $pageNum 1 }}{{ $title = printf "%s – %s" $title $pageLabel }}{{ end -}}
   {{- /* Keep long article headlines intact. Drop only the repeated site name. */ -}}
   {{- if and .IsPage (eq .Section "posts") (gt (strings.RuneCount $title) 65) }}{{ $title = .Title }}{{ end }}
@@ -38,7 +39,7 @@
       {{- $titles := slice -}}
       {{- $src := .Pages }}{{ with $pager }}{{ $src = .Pages }}{{ end -}}
       {{- range first 3 $src }}{{ $titles = $titles | append .Title }}{{ end -}}
-      {{- $desc = cond .IsHome .Site.Title (printf "%s | %s" .Title .Site.Title) -}}
+      {{- $desc = cond .IsHome .Site.Title (printf "%s | %s" $pageTitle .Site.Title) -}}
       {{- if gt $pageNum 1 }}{{ $desc = printf "%s – %s" $desc $pageLabel }}{{ end -}}
       {{- with $titles }}{{ $desc = printf "%s: %s" $desc (delimit . " · ") }}{{ end -}}
       {{- $desc = $desc | truncate (cond $isKo 80 155) -}}
