@@ -3,7 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {{- /* 목록 페이저(2026-12-14) — 2쪽 이후는 자기 URL을 canonical로, title·description을 1쪽과 구분한다.
+         Google 페이지네이션 문서: 첫 페이지를 canonical로 쓰지 말고 각 페이지가 자기 canonical을 갖는다. */ -}}
+  {{- $pager := partial "paginator.html" . -}}
+  {{- $pageNum := 1 }}{{ with $pager }}{{ $pageNum = .PageNumber }}{{ end -}}
+  {{- $isKo := eq .Site.Language.Lang "ko" -}}
+  {{- $pageLabel := cond $isKo (printf "%d쪽" $pageNum) (printf "Page %d" $pageNum) -}}
+  {{- $canonical := .Permalink -}}
+  {{- if gt $pageNum 1 }}{{ $canonical = $pager.URL | absURL }}{{ end -}}
+  {{- .Store.Set "canonical" $canonical -}}
+  {{- .Store.Set "page_num" $pageNum -}}
   {{- $title := cond .IsHome .Site.Title (printf "%s | %s" .Title .Site.Title) -}}
+  {{- if gt $pageNum 1 }}{{ $title = printf "%s – %s" $title $pageLabel }}{{ end -}}
   {{- /* Keep long article headlines intact. Drop only the repeated site name. */ -}}
   {{- if and .IsPage (eq .Section "posts") (gt (strings.RuneCount $title) 65) }}{{ $title = .Title }}{{ end }}
   <title>{{ $title }}</title>
@@ -12,16 +23,24 @@
   {{- /* F14 (2026-11-09): 설명이 없는 페이지가 전부 사이트 소개문으로 떨어져 네이버 사이트 진단에
          「동일 설명문 26건」(홈+키워드·카테고리 목록)으로 잡혔다. 목록 페이지(section·taxonomy·term)는
          「제목 | 사이트명: 상위 글 제목 3개」로, 일반 페이지는 본문 요약으로 폴백하고 사이트 소개문은 홈만 쓴다. */ -}}
+  {{- /* 2026-12-14: 목록 폴백은 네이버 권고(설명 80자 이내)에 맞춰 80자로 자른다. 2쪽 이후는
+         그 쪽에 실린 글 제목으로 만들어 쪽마다 설명이 다르다(1쪽과 같은 설명 중복 방지). */ -}}
   {{- $desc := .Description -}}
+  {{- if and (not $desc) .IsHome (eq $pageNum 1) -}}
+    {{- $desc = .Site.Params.description -}}
+  {{- end -}}
+  {{- if and $desc (gt $pageNum 1) -}}
+    {{- $desc = printf "%s (%s)" $desc $pageLabel -}}
+  {{- end -}}
   {{- if not $desc -}}
-    {{- if .IsHome -}}
-      {{- $desc = .Site.Params.description -}}
-    {{- else if in (slice "section" "taxonomy" "term") .Kind -}}
+    {{- if or .IsHome (in (slice "section" "taxonomy" "term") .Kind) -}}
       {{- $titles := slice -}}
-      {{- range first 3 .Pages }}{{ $titles = $titles | append .Title }}{{ end -}}
-      {{- $desc = printf "%s | %s" .Title .Site.Title -}}
+      {{- $src := .Pages }}{{ with $pager }}{{ $src = .Pages }}{{ end -}}
+      {{- range first 3 $src }}{{ $titles = $titles | append .Title }}{{ end -}}
+      {{- $desc = cond .IsHome .Site.Title (printf "%s | %s" .Title .Site.Title) -}}
+      {{- if gt $pageNum 1 }}{{ $desc = printf "%s – %s" $desc $pageLabel }}{{ end -}}
       {{- with $titles }}{{ $desc = printf "%s: %s" $desc (delimit . " · ") }}{{ end -}}
-      {{- $desc = $desc | truncate 155 -}}
+      {{- $desc = $desc | truncate 80 -}}
     {{- else -}}
       {{- $desc = .Summary | plainify | truncate 155 | default .Site.Params.description -}}
     {{- end -}}
@@ -36,11 +55,13 @@
   {{ if fileExists "static/favicon.svg" }}<link rel="icon" href="/favicon.svg" type="image/svg+xml">{{ end }}
   {{ if fileExists "static/apple-touch-icon.png" }}<link rel="apple-touch-icon" href="/apple-touch-icon.png">{{ end }}
   {{ block "head-indexing" . }}
-    {{ with .Permalink }}<link rel="canonical" href="{{ . }}">{{ end }}
+    {{- /* block 안은 바깥 변수가 안 보인다 — 위에서 계산한 값을 .Store 로 받는다 */}}
+    {{ with .Store.Get "canonical" }}<link rel="canonical" href="{{ . }}">{{ end }}
     {{ $noindex := partial "is-noindex.html" . }}
     {{ $googlePruned := partial "is-google-pruned.html" . }}
     {{ if $noindex }}<meta name="robots" content="noindex,follow">{{ else if $googlePruned }}<meta name="googlebot" content="noindex,follow">{{ end }}
-    {{ if and .IsTranslated (not (or $noindex $googlePruned)) }}
+    {{- /* 2쪽 이후는 hreflang을 내지 않는다 — 언어별 쪽 구성이 같다는 보장이 없고, 1쪽 URL을 내면 자기 참조가 깨진다 */}}
+    {{ if and .IsTranslated (not (or $noindex $googlePruned)) (eq (.Store.Get "page_num") 1) }}
       {{ $translations := partial "indexable-translations.html" . }}
       {{ if gt (len $translations) 1 }}
         {{ range $translations }}
@@ -74,15 +95,19 @@
   {{- $lcpSrc := "" -}}
   {{- if and .IsPage (eq .Section "posts") .Params.og_image site.Params.show_hero -}}
     {{- $lcpSrc = .Params.og_image -}}
-  {{- else if and .IsHome (eq site.Params.home_layout "magazine") -}}
-    {{- $magPager := .Paginate (where .Site.RegularPages "Section" "posts") -}}
-    {{- if and (eq $magPager.PageNumber 1) (gt (len $magPager.Pages) 0) -}}
-      {{- with (index $magPager.Pages 0).Params.og_image }}{{ $lcpSrc = . }}{{ end -}}
+  {{- else if and .IsHome (eq site.Params.home_layout "magazine") $pager -}}
+    {{- if and (eq $pageNum 1) (gt (len $pager.Pages) 0) -}}
+      {{- with (index $pager.Pages 0).Params.og_image }}{{ $lcpSrc = . }}{{ end -}}
     {{- end -}}
   {{- end -}}
   {{- with $lcpSrc -}}
     {{- $lcpWebp := printf "%s.webp" (strings.TrimSuffix (path.Ext .) .) -}}
-    {{- if fileExists (path.Join "static" $lcpWebp) -}}
+    {{- $lcpSet := (partialCached "img-srcset.html" . .).srcset -}}
+    {{- if $lcpSet -}}
+  {{- /* 화면의 <source srcset sizes>와 같은 후보 — 브라우저가 같은 파일을 고르므로 이중 다운로드가 없다.
+         imagesrcset은 html/template이 URL 속성으로 보고 공백을 %20으로 바꿔 깨므로 safeHTMLAttr로 낸다. */}}
+  <link rel="preload" as="image" type="image/webp" {{ printf "imagesrcset=%q" $lcpSet | safeHTMLAttr }} imagesizes="(max-width: 900px) 100vw, 720px" fetchpriority="high">
+    {{- else if fileExists (path.Join "static" $lcpWebp) -}}
   <link rel="preload" as="image" href="{{ $lcpWebp | absURL }}" type="image/webp" fetchpriority="high">
     {{- else -}}
   <link rel="preload" as="image" href="{{ . | absURL }}" fetchpriority="high">
@@ -148,10 +173,11 @@
   </script>
   {{ end }}
   {{ with .Site.Params.gtm_id }}
-  {{ $track := resources.Get "js/tracking.js" | resources.Minify }}
+  {{ $track := resources.Get "js/tracking.js" | resources.Minify | fingerprint }}
   <script src="{{ $track.RelPermalink }}" defer></script>
   {{ end }}
-  {{ $search := resources.Get "js/search.js" | resources.Minify }}
+  {{- /* fingerprint(2026-12-14): 파일명에 내용 해시 — 배포 직후 옛 JS 캐시(Pages max-age=600)와 HTML이 어긋나지 않게 */}}
+  {{ $search := resources.Get "js/search.js" | resources.Minify | fingerprint }}
   <script src="{{ $search.RelPermalink }}" defer></script>
 </body>
 </html>

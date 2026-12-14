@@ -1,0 +1,11 @@
+{{- /* 발행 조직 노드 단일 정본 (2026-12-14) — 홈 WebSite.publisher와 글 JSON-LD의 publisher·author가 같은
+       값을 쓴다. @id = 사이트 루트#organization (언어와 무관하게 같은 조직). logo는 site.Params.logo,
+       sameAs는 site.Params.same_as(목록)가 있을 때만 — 없는 사실은 마크업하지 않는다. */ -}}
+{{- $orgType := cond (eq site.Params.home_layout "magazine") "NewsMediaOrganization" "Organization" -}}
+{{- $org := dict "@type" $orgType "@id" (printf "%s#organization" site.BaseURL) "name" site.Title "url" site.BaseURL -}}
+{{- $edPage := site.GetPage "/editorial-standards" -}}
+{{- if not $edPage }}{{- $edPage = (index hugo.Sites 0).GetPage "/editorial-standards" -}}{{ end -}}
+{{- with $edPage }}{{ $org = merge $org (dict "publishingPrinciples" .Permalink) }}{{ end -}}
+{{- with site.Params.logo }}{{ $org = merge $org (dict "logo" (. | absURL)) }}{{ end -}}
+{{- with site.Params.same_as }}{{ $org = merge $org (dict "sameAs" .) }}{{ end -}}
+{{- return $org -}}

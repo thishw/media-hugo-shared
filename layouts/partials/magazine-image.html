@@ -1,6 +1,12 @@
+{{- /* 목록·홈 카드 이미지. 인자: src, class, width, height, sizes(선택).
+       2026-12-14: 줄인 WebP srcset(partials/img-srcset.html)이 있으면 <source srcset sizes>로 낸다 —
+       없으면 예전처럼 원본 WebP 한 장(있을 때만)과 JPEG 폴백. */ -}}
+{{- $set := (partialCached "img-srcset.html" .src .src).srcset -}}
 {{- $webp := printf "%s.webp" (strings.TrimSuffix (path.Ext .src) .src) -}}
 <picture>
-  {{- if fileExists (path.Join "static" $webp) }}
+  {{- if $set }}
+  <source type="image/webp" srcset="{{ $set }}" sizes="{{ .sizes | default "100vw" }}">
+  {{- else if fileExists (path.Join "static" $webp) }}
   <source type="image/webp" srcset="{{ $webp | absURL }}">
   {{- end }}
   <img{{ with .class }} class="{{ . }}"{{ end }} src="{{ .src | absURL }}" alt="" width="{{ .width }}" height="{{ .height }}" {{ if eq .class "magazine-hero-image" }}fetchpriority="high"{{ else }}loading="lazy"{{ end }} decoding="async">

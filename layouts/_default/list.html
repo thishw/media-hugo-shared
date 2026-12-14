@@ -3,7 +3,7 @@
        191항목 무페이지네이션 문제를 해소한다. */}}
 <h1>{{ .Title }}</h1>
 {{ with .Content }}<div class="term-intro">{{ . }}</div>{{ end }}
-{{ $paginator := .Paginate .Pages }}
+{{ $paginator := partial "paginator.html" . }}
 <ul class="post-list">
   {{ range $paginator.Pages }}
   {{- /* 썸네일 규약은 home.html/term.html 과 동일 — og_image 있을 때만 붙는다 */ -}}
@@ -15,7 +15,7 @@
     </a>
     {{ with .Description }}<p class="post-desc">{{ . }}</p>{{ end }}
     {{- with $thumb }}
-    <a class="post-thumb" href="{{ $permalink }}" tabindex="-1" aria-hidden="true">{{ partial "magazine-image.html" (dict "src" . "width" 320 "height" 180) }}</a>
+    <a class="post-thumb" href="{{ $permalink }}" tabindex="-1" aria-hidden="true">{{ partial "magazine-image.html" (dict "src" . "width" 320 "height" 180 "sizes" "(max-width: 600px) 96px, 150px") }}</a>
     {{- end }}
   </li>
   {{ else }}

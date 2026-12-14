@@ -7,7 +7,12 @@
       {{ with $catPage }} <span class="crumb-sep">›</span> <a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
     </nav>
     <h1>{{ .Title }}</h1>
-    {{ if eq .Section "posts" }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format (site.Params.date_format | default "2006-01-02") }}</time>{{ end }}
+    {{ if eq .Section "posts" }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format (site.Params.date_format | default "2006-01-02") }}</time>
+    {{- /* 수정일 표기(2026-12-14, GEO D4) — JSON-LD dateModified와 같은 값(.Lastmod)을 화면에도 낸다.
+           발행일과 **날짜가 다를 때만**(같은 날 재커밋은 표시하지 않는다). 라벨은 F9 관례대로 언어 2분기. */ -}}
+    {{- if gt (.Lastmod.Format "20060102") (.Date.Format "20060102") }}
+    <span class="post-updated">· {{ cond (eq site.Language.Lang "ko") "수정" "Updated" }} <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format (site.Params.date_format | default "2006-01-02") }}</time></span>
+    {{- end }}{{ end }}
     {{- /* 편집 책임자 바이라인 (E-E-A-T) — site.Params.author가 있을 때만 낸다.
            미설정 사이트는 이 줄 자체가 렌더되지 않아 기존과 바이트 동일하다. */ -}}
     {{- if and (eq .Section "posts") site.Params.author }}
@@ -30,10 +35,12 @@
     {{- $dims := partial "post-image-dims.html" $jpeg -}}
     {{- $webp := printf "%s.webp" (strings.TrimSuffix (path.Ext $jpeg) $jpeg) -}}
     {{- $hasWebp := fileExists (printf "static/%s" $webp) -}}
+    {{- $set := (partialCached "img-srcset.html" $jpeg $jpeg).srcset -}}
     <figure class="post-hero">
-      {{- if $hasWebp }}
+      {{- if or $set $hasWebp }}
       <picture>
-        <source srcset="{{ $webp | absURL }}" type="image/webp">
+        {{- /* 2026-12-14: 줄인 WebP srcset — baseof의 LCP preload(imagesrcset/imagesizes)와 같은 값 */}}
+        <source {{ with $set }}srcset="{{ . }}" sizes="(max-width: 900px) 100vw, 720px"{{ else }}srcset="{{ $webp | absURL }}"{{ end }} type="image/webp">
         <img src="{{ $jpeg | absURL }}" alt="{{ .Title }}" width="{{ $dims.w }}" height="{{ $dims.h }}" loading="eager" fetchpriority="high" decoding="async">
       </picture>
       {{- else }}
@@ -45,24 +52,23 @@
     {{- $mt := .Params.media_type -}}
     {{- if or (eq $mt "news") (eq $mt "local_business") (eq $mt "webpage") -}}
     {{- /* Syndicator 매체: pulse 검증 로직 — main-entity JSON-LD 정확히 1개, breadcrumb JSON-LD 포함(카테고리 존재 시) */ -}}
-    {{- $orgType := cond (eq site.Params.home_layout "magazine") "NewsMediaOrganization" "Organization" -}}
-    {{- $org := dict "@type" $orgType "name" site.Title "url" site.BaseURL -}}
-    {{- $edPage := site.GetPage "/editorial-standards" -}}
-    {{- if not $edPage }}{{- $edPage = (index hugo.Sites 0).GetPage "/editorial-standards" -}}{{ end -}}
-    {{- with $edPage }}{{ $org = merge $org (dict "publishingPrinciples" .Permalink) }}{{ end -}}
+    {{- $org := partial "jsonld-org.html" . -}}
     {{- /* A named editor can be distinct from the publication credited as author. */ -}}
     {{- $author := $org -}}
     {{- with site.Params.author -}}
       {{- $author = dict "@type" "Person" "name" . -}}
       {{- with site.Params.author_url }}{{ $author = merge $author (dict "url" .) }}{{ end -}}
+      {{- with site.Params.author_id }}{{ $author = merge $author (dict "@id" .) }}{{ end -}}
+      {{- with site.Params.author_same_as }}{{ $author = merge $author (dict "sameAs" .) }}{{ end -}}
     {{- end -}}
     {{- $article := dict
           "@context" "https://schema.org" "headline" .Title
           "description" (.Description | default (.Summary | plainify))
           "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
           "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
-          "inLanguage" (site.Language.LanguageCode | default "en")
-          "mainEntityOfPage" .Permalink "url" .Permalink "author" $author "publisher" $org -}}
+          "inLanguage" (site.Language.Locale | default site.Language.Lang)
+          "mainEntityOfPage" .Permalink "url" .Permalink "author" $author "publisher" $org
+          "isPartOf" (dict "@id" (printf "%s#website" site.Home.Permalink)) -}}
     {{- if and site.Params.byline_is_editor site.Params.author -}}
       {{- $article = merge $article (dict "author" $org "editor" $author) -}}
     {{- end -}}
@@ -144,8 +150,8 @@
     {{- else if eq $mt "webpage" -}}
       {{- $schema = dict "@context" "https://schema.org" "@type" "WebPage" "name" .Title
             "description" (.Description | default (.Summary | plainify)) "url" .Permalink
-            "inLanguage" (site.Language.LanguageCode | default "en")
-            "isPartOf" (dict "@type" "WebSite" "name" site.Title "url" site.BaseURL) -}}
+            "inLanguage" (site.Language.Locale | default site.Language.Lang)
+            "isPartOf" (dict "@type" "WebSite" "@id" (printf "%s#website" site.Home.Permalink) "name" site.Title "url" site.Home.Permalink) -}}
     {{- end }}
     <script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>
     {{ if $catPage }}
@@ -183,10 +189,14 @@
         "mainEntityOfPage" .Permalink
         "keywords" (delimit (.Params.keywords | default slice) ", ")
         "author" (dict "@type" "Person" "name" (site.Params.author | default site.Title))
-        "publisher" (dict "@type" "Organization" "name" site.Title "url" site.BaseURL)
+        "publisher" (partial "jsonld-org.html" .)
     -}}
     {{- /* F15: 값이 없으면 키 자체를 생략 — 빈 문자열을 송출하지 않는다 */ -}}
     {{- with site.Params.author_url }}{{ $bp = merge $bp (dict "author" (dict "url" .)) }}{{ end -}}
+    {{- /* 저자 엔티티 연결(2026-12-14) — 사이트 설정에 author_id·author_same_as가 있을 때만 낸다(값은 사이트 hugo.toml) */ -}}
+    {{- with site.Params.author_id }}{{ $bp = merge $bp (dict "author" (dict "@id" .)) }}{{ end -}}
+    {{- with site.Params.author_same_as }}{{ $bp = merge $bp (dict "author" (dict "sameAs" .)) }}{{ end -}}
+    {{- $bp = merge $bp (dict "isPartOf" (dict "@id" (printf "%s#website" site.Home.Permalink))) -}}
     {{- with .Description }}{{ $bp = merge $bp (dict "description" .) }}{{ end }}
     {{- with .Params.og_image }}{{ $d := partial "post-image-dims.html" . }}{{ $bp = merge $bp (dict "image" (dict
           "@type" "ImageObject" "url" (. | absURL) "width" $d.w "height" $d.h)) }}{{ end }}
@@ -200,6 +210,13 @@
         "url" .Permalink
     -}}
     {{- with .Description }}{{ $wp = merge $wp (dict "description" .) }}{{ end }}
+    {{- /* 소개 페이지의 주인공 = 저자(2026-12-14, GEO D3) — author_id가 설정된 사이트만. 같은 @id를 글 author가 가리킨다 */ -}}
+    {{- if and (eq .File.ContentBaseName "about") site.Params.author_id site.Params.author -}}
+      {{- $person := dict "@type" "Person" "@id" site.Params.author_id "name" site.Params.author -}}
+      {{- with site.Params.author_url }}{{ $person = merge $person (dict "url" .) }}{{ end -}}
+      {{- with site.Params.author_same_as }}{{ $person = merge $person (dict "sameAs" .) }}{{ end -}}
+      {{- $wp = merge $wp (dict "mainEntity" $person) -}}
+    {{- end }}
     <script type="application/ld+json">{{ $wp | jsonify | safeJS }}</script>
     {{ end }}
     {{- end }}

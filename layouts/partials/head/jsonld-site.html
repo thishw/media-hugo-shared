@@ -1,11 +1,9 @@
-{{- if .IsHome -}}
-{{- $orgType := cond (eq .Site.Params.home_layout "magazine") "NewsMediaOrganization" "Organization" -}}
-{{- $pub := dict "@type" $orgType "name" .Site.Title "url" .Site.BaseURL -}}
-{{- $edPage := .Site.GetPage "/editorial-standards" -}}
-{{- if not $edPage }}{{- $edPage = (index hugo.Sites 0).GetPage "/editorial-standards" -}}{{ end -}}
-{{- with $edPage }}{{ $pub = merge $pub (dict "publishingPrinciples" .Permalink) }}{{ end -}}
-{{- with .Site.Params.logo }}{{ $pub = merge $pub (dict "logo" (. | absURL)) }}{{ end -}}
-{{- $data := dict "@context" "https://schema.org" "@type" "WebSite" "name" .Site.Title "url" .Permalink "inLanguage" .Site.Language.Lang "publisher" $pub -}}
+{{- /* 2026-12-14: 엔티티 그래프 연결 — WebSite·발행 조직에 @id를 붙이고 글(NewsArticle 등)의 publisher가
+       같은 @id를 가리킨다(partials/jsonld-org.html). sameAs는 site.Params.same_as가 설정된 매체만 낸다.
+       페이지네이션 2쪽 이후에는 내지 않는다(홈 1쪽에만 WebSite). */ -}}
+{{- if and .IsHome (eq (.Store.Get "page_num" | default 1) 1) -}}
+{{- $pub := partial "jsonld-org.html" . -}}
+{{- $data := dict "@context" "https://schema.org" "@type" "WebSite" "@id" (printf "%s#website" .Permalink) "name" .Site.Title "url" .Permalink "inLanguage" .Site.Language.Lang "publisher" $pub -}}
 {{- with .Site.Params.description }}{{ $data = merge $data (dict "description" .) }}{{ end -}}
 <script type="application/ld+json">
 {{ $data | jsonify (dict "indent" "  ") | safeJS }}

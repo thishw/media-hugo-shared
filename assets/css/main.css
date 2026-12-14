@@ -106,6 +106,7 @@ article .content strong { color: var(--text-strong); }
 article > header { padding: 0 0 0.5rem; border-bottom: none; }
 article > header h1 { font-size: 1.75rem; line-height: 1.45; margin-bottom: 0.4rem; }
 article > header time { color: var(--text-meta); font-size: 0.9rem; }
+.post-updated { color: var(--text-meta); font-size: 0.9rem; }
 
 /* Summary / callout box */
 blockquote {
