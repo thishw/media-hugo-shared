@@ -9,7 +9,7 @@
 <meta property="og:description" content="{{ . }}">
 {{- end }}
 <meta property="og:type" content="{{ $ogtype }}">
-<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:url" content="{{ .Store.Get "canonical" | default .Permalink }}">
 {{- with .Site.Params.og_site_name }}
 <meta property="og:site_name" content="{{ . }}">
 {{- end }}
@@ -19,7 +19,7 @@
 {{- /* alt은 이미지 설명이므로 사이트명 접미사가 붙은 $title이 아니라 글 제목을 쓴다
        (본문 히어로 <img alt>과 동일 값 — 두 곳이 어긋나지 않게). with 블록 안에서는
        `.`이 이미지 문자열이므로 페이지 컨텍스트를 미리 담아둔다. */ -}}
-{{- $imgAlt := cond .IsHome .Site.Title .Title -}}
+{{- $imgAlt := cond .IsHome .Site.Title (partial "term-title.html" .) -}}
 {{- with $img }}
 <meta property="og:image" content="{{ . | absURL }}">
 <meta property="og:image:alt" content="{{ $imgAlt }}">
@@ -32,9 +32,18 @@
 {{- with .Params.og_image }}{{ $d := partial "post-image-dims.html" . }}
 <meta property="og:image:width" content="{{ $d.w }}">
 <meta property="og:image:height" content="{{ $d.h }}">
-{{- end }}
+{{- else }}{{ with .Site.Params.og_image }}
+{{- /* 2026-12-14: 기본 OG 카드도 파일에서 읽은 실제 치수를 낸다 — 파일을 못 읽으면 내지 않는다(추정 금지) */ -}}
+{{- $p := path.Join "static" (strings.TrimPrefix "/" .) -}}
+{{- if fileExists $p }}{{ with images.Config $p }}
+<meta property="og:image:width" content="{{ .Width }}">
+<meta property="og:image:height" content="{{ .Height }}">
+{{- end }}{{ end }}
+{{- end }}{{ end }}
 {{- if $isArticle }}{{ with .PublishDate }}
 <meta property="article:published_time" content="{{ .Format "2006-01-02T15:04:05Z07:00" }}">
+{{- end }}{{ with .Lastmod }}
+<meta property="article:modified_time" content="{{ .Format "2006-01-02T15:04:05Z07:00" }}">
 {{- end }}{{ end }}
 <meta name="twitter:card" content="{{ cond (ne $img "") "summary_large_image" "summary" }}">
 <meta name="twitter:title" content="{{ $title }}">

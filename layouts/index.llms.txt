@@ -10,4 +10,22 @@
 
 ## {{ site.Params.label_categories | default "카테고리" }}
 {{ range site.Taxonomies.categories.ByCount }}
-- [{{ .Page.Title }}]({{ .Page.Permalink }}) ({{ .Count }}{{ site.Params.label_count_suffix | default "편" }}){{ end }}
+- [{{ partial "term-title.html" .Page }}]({{ .Page.Permalink }}) ({{ .Count }}{{ site.Params.label_count_suffix | default "편" }}){{ end }}
+{{- /* 사이트 정보 페이지(2026-12-14, GEO D1·D3) — AI 엔진이 발행 주체·편집 원칙·연락처를 찾는 경로.
+       그 언어에 있는 페이지만 낸다(없는 번역은 링크하지 않는다). 제목은 페이지 자신의 제목. */ -}}
+{{- $info := slice -}}
+{{- range slice "/about" "/editorial-standards" "/contact" "/privacy" -}}
+  {{- with site.GetPage . }}{{ $info = $info | append . }}{{ end -}}
+{{- end -}}
+{{- with $info }}
+
+## {{ cond (eq site.Language.Lang "ko") "사이트 정보" "About this site" }}
+{{ range . }}
+- [{{ .Title }}]({{ .Permalink }}){{ with .Description }}: {{ . }}{{ end }}{{ end }}
+{{- end }}
+{{- with site.Home.OutputFormats.Get "rss" }}
+
+## {{ cond (eq site.Language.Lang "ko") "피드" "Feeds" }}
+
+- [RSS]({{ .Permalink }})
+- [Sitemap]({{ "sitemap.xml" | absLangURL }}){{ end }}

@@ -3,17 +3,16 @@
 {{- /* F8: 매거진 히어로는 <span>, 카테고리 섹션은 <h2> — h1이 0개였다.
        숨김 h1을 모든 페이지(1페이지 이후 포함)에 렌더해 헤딩 순서를 보정한다. */}}
 <h1 class="visually-hidden">{{ .Title }}</h1>
-{{ $posts := where .Site.RegularPages "Section" "posts" }}
-{{ $paginator := .Paginate $posts }}
+{{ $paginator := partial "paginator.html" . }}
 {{ $gridPages := $paginator.Pages }}
 
 {{ if and (eq $paginator.PageNumber 1) (gt (len $paginator.Pages) 0) }}
   {{ $hero := index $paginator.Pages 0 }}
-  {{ $heroCategory := "" }}{{ with $hero.GetTerms "categories" }}{{ $heroCategory = (index . 0).Title }}{{ end }}
+  {{ $heroCategory := "" }}{{ with $hero.GetTerms "categories" }}{{ $heroCategory = partial "term-title.html" (index . 0) }}{{ end }}
   {{ $heroExcerpt := $hero.Description | default $hero.Summary | plainify }}
   <article class="magazine-hero">
     <a class="magazine-hero-link" href="{{ $hero.RelPermalink }}">
-      {{ with $hero.Params.og_image }}{{ partial "magazine-image.html" (dict "src" . "class" "magazine-hero-image" "width" 1200 "height" 675) }}{{ end }}
+      {{ with $hero.Params.og_image }}{{ partial "magazine-image.html" (dict "src" . "class" "magazine-hero-image" "width" 1200 "height" 675 "sizes" "(max-width: 900px) calc(100vw - 3rem), 720px") }}{{ end }}
       <span class="magazine-hero-body">
         {{ with $heroCategory }}<span class="magazine-category-label">{{ . }}</span>{{ end }}
         <span class="magazine-hero-title">{{ $hero.Title }}</span>
@@ -28,10 +27,10 @@
 {{ with $gridPages }}
 <div class="magazine-grid">
   {{ range . }}
-  {{ $cardCategory := "" }}{{ with .GetTerms "categories" }}{{ $cardCategory = (index . 0).Title }}{{ end }}
+  {{ $cardCategory := "" }}{{ with .GetTerms "categories" }}{{ $cardCategory = partial "term-title.html" (index . 0) }}{{ end }}
   <article class="magazine-card{{ if .Params.og_image }} has-image{{ end }}">
     <a class="magazine-card-link" href="{{ .RelPermalink }}">
-      {{ with .Params.og_image }}{{ partial "magazine-image.html" (dict "src" . "class" "magazine-card-image" "width" 640 "height" 360) }}{{ end }}
+      {{ with .Params.og_image }}{{ partial "magazine-image.html" (dict "src" . "class" "magazine-card-image" "width" 640 "height" 360 "sizes" "(max-width: 600px) calc(100vw - 3rem), (max-width: 900px) calc(50vw - 2.5rem), 350px") }}{{ end }}
       <span class="magazine-card-body">
         {{ with $cardCategory }}<span class="magazine-category-label">{{ . }}</span>{{ end }}
         <span class="magazine-card-title">{{ .Title }}</span>
@@ -50,14 +49,14 @@
       {{ $termPage := .Page }}
       <section class="magazine-category-section">
         <header class="magazine-category-header">
-          <h2>{{ $termPage.Title }}</h2>
+          <h2>{{ partial "term-title.html" $termPage }}</h2>
           <a href="{{ $termPage.RelPermalink }}">{{ site.Params.label_view_all | default "View all →" }}</a>
         </header>
         <div class="magazine-mini-grid">
           {{ range first 4 $termPage.Pages.ByDate.Reverse }}
           <article class="magazine-mini-card{{ if .Params.og_image }} has-image{{ end }}">
             <a href="{{ .RelPermalink }}">
-              {{ with .Params.og_image }}{{ partial "magazine-image.html" (dict "src" . "class" "" "width" 320 "height" 180) }}{{ end }}
+              {{ with .Params.og_image }}{{ partial "magazine-image.html" (dict "src" . "class" "" "width" 320 "height" 180 "sizes" "(max-width: 600px) calc(50vw - 2rem), (max-width: 900px) calc(25vw - 1.5rem), 170px") }}{{ end }}
               <span>{{ .Title }}</span>
             </a>
           </article>
@@ -73,8 +72,7 @@
 {{ else }}
 <h1>{{ .Title }}</h1>
 {{ .Content }}
-{{ $posts := where .Site.RegularPages "Section" "posts" }}
-{{ $paginator := .Paginate $posts }}
+{{ $paginator := partial "paginator.html" . }}
 <ul class="post-list">
   {{ range $paginator.Pages }}
   {{ $permalink := .Permalink }}
@@ -89,7 +87,7 @@
     </a>
     {{ with .Description }}<p class="post-desc">{{ . }} <a class="post-more" href="{{ $permalink }}">{{ site.Params.label_read_more | default "더 읽기 →" }}</a></p>{{ end }}
     {{- with $thumb }}
-    <a class="post-thumb" href="{{ $permalink }}" tabindex="-1" aria-hidden="true">{{ partial "magazine-image.html" (dict "src" . "width" 320 "height" 180) }}</a>
+    <a class="post-thumb" href="{{ $permalink }}" tabindex="-1" aria-hidden="true">{{ partial "magazine-image.html" (dict "src" . "width" 320 "height" 180 "sizes" "(max-width: 600px) 96px, 150px") }}</a>
     {{- end }}
   </li>
   {{ end }}

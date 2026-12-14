@@ -1,0 +1,21 @@
+{{- /*
+  현재 목록 출력의 페이저 (2026-12-14). 반환: Pager 또는 nil(페이지네이션이 없는 페이지 종류).
+  head(canonical·title·hreflang)가 본문보다 먼저 실행되므로, 본문 템플릿과 **같은 인자**로
+  .Paginate 를 여기서 먼저 부른다 — Hugo는 페이지 출력당 페이저를 한 번만 만들고 이후 호출은
+  같은 페이저를 돌려준다. 그래서 본문 템플릿(home/list/term/taxonomy)은 반드시 이 partial을
+  거쳐 페이저를 받는다(인자가 갈라지면 /page/N/ 의 canonical과 본문이 어긋난다).
+  배경: /page/2/ 이상이 canonical·og:url·hreflang을 1페이지로 내고 title·description도
+  1페이지와 같았다(2026-12-14 라이브 실측, pulse·wave·insight 공통).
+*/ -}}
+{{- $pager := false -}}
+{{- if .IsHome -}}
+  {{- $pager = .Paginate (where .Site.RegularPages "Section" "posts") -}}
+{{- else if in (slice "section" "term") .Kind -}}
+  {{- $pager = .Paginate .Pages -}}
+{{- else if and (eq .Kind "taxonomy") (eq .Data.Plural "keywords") -}}
+  {{- /* 키워드는 자동 부여라 단발 term이 대다수 — 2편 이상만 목록에 낸다(taxonomy.html) */ -}}
+  {{- $termPages := slice -}}
+  {{- range .Data.Terms.ByCount }}{{ if ge .Count 2 }}{{ $termPages = $termPages | append .Page }}{{ end }}{{ end -}}
+  {{- if $termPages }}{{ $pager = .Paginate $termPages 50 }}{{ end -}}
+{{- end -}}
+{{- return $pager -}}

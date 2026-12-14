@@ -4,12 +4,9 @@
 {{ if $isKeywords }}
   {{/* 키워드는 자동 부여라 단발 term이 대다수(pulse 265개 중 229개) — 2편 이상만 노출한다 */}}
   <p class="taxonomy-desc">{{ site.Params.label_keywords_desc | default "키워드별로 글을 모아볼 수 있습니다." }}</p>
-  {{ $termPages := slice }}
-  {{ range .Data.Terms.ByCount }}
-    {{ if ge .Count 2 }}{{ $termPages = $termPages | append .Page }}{{ end }}
-  {{ end }}
-  {{ if $termPages }}
-    {{ $paginator := .Paginate $termPages 50 }}
+  {{- /* 2편 이상 term 선별과 페이저는 partials/paginator.html 한 곳에서 — head의 canonical과 같은 페이저 */}}
+  {{ $paginator := partial "paginator.html" . }}
+  {{ if $paginator }}
     <ul class="taxonomy-list">
       {{ range $paginator.Pages }}
       <li class="taxonomy-item">
@@ -32,7 +29,7 @@
     {{ range .Data.Terms.Alphabetical }}
     <li class="taxonomy-item">
       <a class="taxonomy-link" href="{{ .Page.Permalink }}">
-        <span class="taxonomy-name">{{ .Page.Title }}</span>
+        <span class="taxonomy-name">{{ partial "term-title.html" .Page }}</span>
         <span class="taxonomy-count">{{ .Count }}{{ site.Params.label_count_suffix | default "편" }}</span>
       </a>
     </li>

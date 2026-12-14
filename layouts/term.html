@@ -1,9 +1,12 @@
 {{ define "main" }}
-<h1>{{ .Title }}</h1>
+<h1>{{ partial "term-title.html" . }}</h1>
 {{ with .Content }}<div class="term-intro">{{ . }}</div>{{ end }}
 <p class="term-back"><a href="{{ .Parent.Permalink }}">{{ site.Params.label_all_categories | default "← 모든 카테고리" }}</a></p>
+{{- /* 2026-12-14: 카테고리 term이 페이지네이션 없이 전 글을 냈다(pulse corporate--governance 43편·58KB, 계속 증가).
+       list.html 과 같은 페이저를 쓴다 — 페이저는 partials/paginator.html (head canonical과 공유). */}}
+{{ $paginator := partial "paginator.html" . }}
 <ul class="post-list">
-  {{ range .Pages }}
+  {{ range $paginator.Pages }}
   {{- /* 썸네일 규약은 home.html 과 동일 — og_image 있을 때만 붙는다 */ -}}
   {{ $permalink := .Permalink }}{{ $thumb := .Params.og_image }}
   <li class="post-item{{ if $thumb }} has-thumb{{ end }}">
@@ -13,11 +16,12 @@
     </a>
     {{ with .Description }}<p class="post-desc">{{ . }}</p>{{ end }}
     {{- with $thumb }}
-    <a class="post-thumb" href="{{ $permalink }}" tabindex="-1" aria-hidden="true">{{ partial "magazine-image.html" (dict "src" . "width" 320 "height" 180) }}</a>
+    <a class="post-thumb" href="{{ $permalink }}" tabindex="-1" aria-hidden="true">{{ partial "magazine-image.html" (dict "src" . "width" 320 "height" 180 "sizes" "(max-width: 600px) 96px, 150px") }}</a>
     {{- end }}
   </li>
   {{ else }}
   <li>{{ site.Params.label_no_posts | default "이 카테고리에 글이 없습니다." }}</li>
   {{ end }}
 </ul>
+{{ partial "pagination.html" (dict "paginator" $paginator) }}
 {{ end }}
