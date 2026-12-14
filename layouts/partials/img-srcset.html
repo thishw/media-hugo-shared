@@ -1,6 +1,6 @@
 {{- /*
   반응형 WebP srcset (2026-12-14). 입력: og_image 상대 경로("images/posts/x.jpg"). 반환: dict
-    srcset = "<url> 320w, <url> 640w, <원본 webp> <원본폭>w" (만들 수 없으면 "")
+    srcset = "<url> 320w, <url> 640w, <url> 960w, <원본 webp> <원본폭>w" (만들 수 없으면 "")
   배경: Lighthouse 모바일(2026-12-14 로컬 실측) — 홈 히어로가 362px 칸에 1200px WebP를 받아
   «Improve image delivery» 324KiB·LCP 4.5s. 사이트 static/ 파일은 Hugo 이미지 처리 대상이 아니라
   readFile → resources.FromString 으로 리소스를 만든 뒤 줄인다(사이트 설정·글 무수정).
@@ -13,7 +13,7 @@
   {{- with resources.FromString $rel (readFile $p) -}}
     {{- $img := . -}}
     {{- $set := slice -}}
-    {{- range slice 320 640 -}}
+    {{- range slice 320 640 960 -}}
       {{- if lt . $img.Width -}}
         {{- $r := $img.Resize (printf "%dx webp q75" .) -}}
         {{- $set = $set | append (printf "%s %dw" $r.Permalink .) -}}

@@ -40,7 +40,7 @@
       {{- if or $set $hasWebp }}
       <picture>
         {{- /* 2026-12-14: 줄인 WebP srcset — baseof의 LCP preload(imagesrcset/imagesizes)와 같은 값 */}}
-        <source {{ with $set }}srcset="{{ . }}" sizes="(max-width: 900px) 100vw, 720px"{{ else }}srcset="{{ $webp | absURL }}"{{ end }} type="image/webp">
+        <source {{ with $set }}srcset="{{ . }}" sizes="(max-width: 900px) calc(100vw - 3rem), 720px"{{ else }}srcset="{{ $webp | absURL }}"{{ end }} type="image/webp">
         <img src="{{ $jpeg | absURL }}" alt="{{ .Title }}" width="{{ $dims.w }}" height="{{ $dims.h }}" loading="eager" fetchpriority="high" decoding="async">
       </picture>
       {{- else }}

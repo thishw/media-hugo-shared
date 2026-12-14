@@ -12,7 +12,7 @@
   {{ $heroExcerpt := $hero.Description | default $hero.Summary | plainify }}
   <article class="magazine-hero">
     <a class="magazine-hero-link" href="{{ $hero.RelPermalink }}">
-      {{ with $hero.Params.og_image }}{{ partial "magazine-image.html" (dict "src" . "class" "magazine-hero-image" "width" 1200 "height" 675 "sizes" "(max-width: 900px) 100vw, 720px") }}{{ end }}
+      {{ with $hero.Params.og_image }}{{ partial "magazine-image.html" (dict "src" . "class" "magazine-hero-image" "width" 1200 "height" 675 "sizes" "(max-width: 900px) calc(100vw - 3rem), 720px") }}{{ end }}
       <span class="magazine-hero-body">
         {{ with $heroCategory }}<span class="magazine-category-label">{{ . }}</span>{{ end }}
         <span class="magazine-hero-title">{{ $hero.Title }}</span>
@@ -30,7 +30,7 @@
   {{ $cardCategory := "" }}{{ with .GetTerms "categories" }}{{ $cardCategory = partial "term-title.html" (index . 0) }}{{ end }}
   <article class="magazine-card{{ if .Params.og_image }} has-image{{ end }}">
     <a class="magazine-card-link" href="{{ .RelPermalink }}">
-      {{ with .Params.og_image }}{{ partial "magazine-image.html" (dict "src" . "class" "magazine-card-image" "width" 640 "height" 360 "sizes" "(max-width: 600px) 100vw, (max-width: 900px) 50vw, 350px") }}{{ end }}
+      {{ with .Params.og_image }}{{ partial "magazine-image.html" (dict "src" . "class" "magazine-card-image" "width" 640 "height" 360 "sizes" "(max-width: 600px) calc(100vw - 3rem), (max-width: 900px) calc(50vw - 2.5rem), 350px") }}{{ end }}
       <span class="magazine-card-body">
         {{ with $cardCategory }}<span class="magazine-category-label">{{ . }}</span>{{ end }}
         <span class="magazine-card-title">{{ .Title }}</span>
@@ -56,7 +56,7 @@
           {{ range first 4 $termPage.Pages.ByDate.Reverse }}
           <article class="magazine-mini-card{{ if .Params.og_image }} has-image{{ end }}">
             <a href="{{ .RelPermalink }}">
-              {{ with .Params.og_image }}{{ partial "magazine-image.html" (dict "src" . "class" "" "width" 320 "height" 180 "sizes" "(max-width: 600px) 50vw, (max-width: 900px) 25vw, 170px") }}{{ end }}
+              {{ with .Params.og_image }}{{ partial "magazine-image.html" (dict "src" . "class" "" "width" 320 "height" 180 "sizes" "(max-width: 600px) calc(50vw - 2rem), (max-width: 900px) calc(25vw - 1.5rem), 170px") }}{{ end }}
               <span>{{ .Title }}</span>
             </a>
           </article>
