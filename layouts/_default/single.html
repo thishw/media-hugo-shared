@@ -8,11 +8,16 @@
     </nav>
     <h1>{{ .Title }}</h1>
     {{ if eq .Section "posts" }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format (site.Params.date_format | default "2006-01-02") }}</time>
-    {{- /* 수정일 표기(2026-12-14, GEO D4) — JSON-LD dateModified와 같은 값(.Lastmod)을 화면에도 낸다.
-           발행일과 **날짜가 다를 때만**(같은 날 재커밋은 표시하지 않는다). 라벨은 F9 관례대로 언어 2분기. */ -}}
-    {{- if gt (.Lastmod.Format "20060102") (.Date.Format "20060102") }}
-    <span class="post-updated">· {{ cond (eq site.Language.Lang "ko") "수정" "Updated" }} <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format (site.Params.date_format | default "2006-01-02") }}</time></span>
-    {{- end }}{{ end }}
+    {{- /* 수정일 표기(2026-12-14, GEO D4) — front matter에 lastmod가 **명시된** 글만, 그 날짜가 발행일과
+           다른 날일 때만 화면에 낸다. .Lastmod는 쓰지 않는다: enableGitInfo 사이트(pulse·wave)는 레지스트리
+           백필 같은 비내용 커밋도 .Lastmod를 바꿔, 내용이 같은 글 수십 편에 같은 수정일이 찍힌다(독자에게
+           거짓 신호이고 날짜 일괄 갱신처럼 보인다 — 로컬 실측 pulse en 75쪽). 엔진이 내용 변경 때 lastmod를
+           쓰면 그때부터 켜진다. Hugo 기본 lastmod 우선순위는 :git이 먼저라 값도 .Params.lastmod에서 직접 읽는다.
+           라벨은 F9 관례대로 언어 2분기. JSON-LD dateModified·article:modified_time은 이 표시와 무관하게 .Lastmod. */ -}}
+    {{- with .Params.lastmod }}{{ $mod := time.AsTime . }}
+    {{- if gt ($mod.Format "20060102") ($.Date.Format "20060102") }}
+    <span class="post-updated">· {{ cond (eq site.Language.Lang "ko") "수정" "Updated" }} <time datetime="{{ $mod.Format "2006-01-02" }}">{{ $mod.Format (site.Params.date_format | default "2006-01-02") }}</time></span>
+    {{- end }}{{ end }}{{ end }}
     {{- /* 편집 책임자 바이라인 (E-E-A-T) — site.Params.author가 있을 때만 낸다.
            미설정 사이트는 이 줄 자체가 렌더되지 않아 기존과 바이트 동일하다. */ -}}
     {{- if and (eq .Section "posts") site.Params.author }}
