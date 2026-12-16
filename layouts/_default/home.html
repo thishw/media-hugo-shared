@@ -2,7 +2,7 @@
 {{ if eq site.Params.home_layout "magazine" }}
 {{- /* F8: 매거진 히어로는 <span>, 카테고리 섹션은 <h2> — h1이 0개였다.
        숨김 h1을 모든 페이지(1페이지 이후 포함)에 렌더해 헤딩 순서를 보정한다. */}}
-<h1 class="visually-hidden">{{ .Title }}</h1>
+<h1 class="visually-hidden">{{ site.Params.home_title | default .Title }}</h1>
 {{ $paginator := partial "paginator.html" . }}
 {{ $gridPages := $paginator.Pages }}
 

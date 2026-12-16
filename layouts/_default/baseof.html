@@ -16,7 +16,8 @@
   {{- $pageTitle := partial "term-title.html" . -}}
   {{- /* 404: Hugo 기본 제목 «404 Page not found» 대신 화면 h1과 같은 문구(언어 2분기, w1 TW6) */ -}}
   {{- if eq .Kind "404" }}{{ $pageTitle = cond $isKo "페이지를 찾을 수 없습니다" "Page Not Found" }}{{ end -}}
-  {{- $title := cond .IsHome .Site.Title (printf "%s | %s" $pageTitle .Site.Title) -}}
+  {{- $homeTitle := site.Params.home_title | default .Site.Title -}}
+  {{- $title := cond (and .IsHome (eq $pageNum 1)) $homeTitle (cond .IsHome .Site.Title (printf "%s | %s" $pageTitle .Site.Title)) -}}
   {{- if gt $pageNum 1 }}{{ $title = printf "%s – %s" $title $pageLabel }}{{ end -}}
   {{- /* Keep long article headlines intact. Drop only the repeated site name. */ -}}
   {{- if and .IsPage (eq .Section "posts") (gt (strings.RuneCount $title) 65) }}{{ $title = .Title }}{{ end }}
@@ -29,7 +30,7 @@
   {{- /* 2026-12-14: 목록 폴백 길이 — 한국어 페이지는 네이버 권고(설명 80자 이내)로 80자, 영어 등은
          구글·빙 스니펫 기준대로 155자(기존 값). 2쪽 이후는
          그 쪽에 실린 글 제목으로 만들어 쪽마다 설명이 다르다(1쪽과 같은 설명 중복 방지). */ -}}
-  {{- $desc := .Description -}}
+  {{- $desc := partial "term-desc.html" . -}}
   {{- if and (not $desc) .IsHome (eq $pageNum 1) -}}
     {{- $desc = .Site.Params.description -}}
   {{- end -}}
@@ -158,7 +159,19 @@
     {{ partial "sidebar.html" . }}
   </div>
   <footer>
-    <p>© {{ now.Year }} {{ .Site.Params.author | default .Site.Title }} · All rights reserved.{{ with .Site.GetPage "/about" }} · <a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ with .Site.GetPage "/privacy" }} · <a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}</p>
+    <p>© {{ now.Year }} {{ .Site.Params.author | default .Site.Title }} · All rights reserved.
+      {{- $hasFooterInfo := false -}}
+      {{- range slice "/about" "/editorial-standards" "/contact" "/privacy" -}}
+        {{- with $.Site.GetPage . -}}
+          {{- $hasFooterInfo = true }} · <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        {{- end -}}
+      {{- end -}}
+      {{- if not $hasFooterInfo -}}
+        {{- with site.Params.footer_fallback_links -}}
+          {{- range . }} · <a href="{{ .url }}">{{ .label }}</a>{{- end -}}
+        {{- end -}}
+      {{- end -}}
+    </p>
     {{ partial "network-links.html" . }}
   </footer>
   {{ if .Store.Get "hasMermaid" }}

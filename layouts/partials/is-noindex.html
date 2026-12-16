@@ -5,5 +5,7 @@
 {{- $thinTerm := and (eq .Kind "term") (lt (len .Pages) 5) -}}
 {{- $emptyHome := and (eq .Kind "home") (eq (len (where .Site.RegularPages "Section" "posts")) 0) -}}
 {{- $emptyTaxonomy := and (eq .Site.Params.home_layout "magazine") (eq .Kind "taxonomy") (eq (len .Pages) 0) -}}
+{{- $noindexKeywords := and (eq (printf "%v" (.Site.Params.noindex_keywords | default false)) "true") (eq .Data.Plural "keywords") -}}
+{{- $noindexPostsSection := and (eq (printf "%v" (.Site.Params.noindex_section_posts | default false)) "true") (eq .Kind "section") (eq .Section "posts") -}}
 {{- $optOut := eq (.Params.noindex | default false) true -}}
-{{- return (or $thinTerm $emptyHome $emptyTaxonomy $optOut) -}}
+{{- return (or $thinTerm $emptyHome $emptyTaxonomy $noindexKeywords $noindexPostsSection $optOut) -}}

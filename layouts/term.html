@@ -1,7 +1,35 @@
 {{ define "main" }}
-<h1>{{ partial "term-title.html" . }}</h1>
-{{ with .Content }}<div class="term-intro">{{ . }}</div>{{ end }}
-<p class="term-back"><a href="{{ .Parent.Permalink }}">{{ site.Params.label_all_categories | default "← 모든 카테고리" }}</a></p>
+{{- $termTitle := partial "term-title.html" . -}}
+{{- $isKeywords := eq .Data.Plural "keywords" -}}
+{{- $isCategory := eq .Data.Plural "categories" -}}
+{{- if and $isCategory .Parent }}
+<nav class="breadcrumb" aria-label="breadcrumb">
+  <a href="{{ site.Home.RelPermalink }}">{{ site.Params.label_home | default "홈" }}</a>
+  <span class="crumb-sep">›</span>
+  <a href="{{ .Parent.RelPermalink }}">{{ .Parent.Title }}</a>
+</nav>
+{{- if not (partial "is-noindex.html" .) }}
+<script type="application/ld+json">
+{{ dict
+    "@context" "https://schema.org"
+    "@type" "BreadcrumbList"
+    "itemListElement" (slice
+      (dict "@type" "ListItem" "position" 1 "name" (site.Params.label_home | default "홈") "item" site.Home.Permalink)
+      (dict "@type" "ListItem" "position" 2 "name" .Parent.Title "item" .Parent.Permalink)
+      (dict "@type" "ListItem" "position" 3 "name" $termTitle))
+  | jsonify | safeJS }}
+</script>
+{{- end }}
+{{- end }}
+<h1>{{ $termTitle }}</h1>
+{{- with .Content }}<div class="term-intro">{{ . }}</div>
+{{- else }}{{- with (partial "term-desc.html" .) }}<div class="term-intro"><p>{{ . }}</p></div>{{- end }}
+{{- end }}
+{{- $backLabel := site.Params.label_all_categories | default "← 모든 카테고리" -}}
+{{- if $isKeywords -}}
+  {{- $backLabel = site.Params.label_all_keywords | default (cond (eq site.Language.Lang "ko") "← 모든 키워드" "← All Keywords") -}}
+{{- end }}
+<p class="term-back"><a href="{{ .Parent.Permalink }}">{{ $backLabel }}</a></p>
 {{- /* 2026-12-14: 카테고리 term이 페이지네이션 없이 전 글을 냈다(pulse corporate--governance 43편·58KB, 계속 증가).
        list.html 과 같은 페이저를 쓴다 — 페이저는 partials/paginator.html (head canonical과 공유). */}}
 {{ $paginator := partial "paginator.html" . }}
