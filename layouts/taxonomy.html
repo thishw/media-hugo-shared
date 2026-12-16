@@ -32,6 +32,16 @@
         <span class="taxonomy-name">{{ partial "term-title.html" .Page }}</span>
         <span class="taxonomy-count">{{ .Count }}{{ site.Params.label_count_suffix | default "편" }}</span>
       </a>
+      {{- with (partial "term-desc.html" .Page) }}
+      <p class="taxonomy-item-desc">{{ . }}</p>
+      {{- end }}
+      {{- with first 3 .Pages.ByDate.Reverse }}
+      <ul class="taxonomy-recent">
+        {{- range . }}
+        <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+        {{- end }}
+      </ul>
+      {{- end }}
     </li>
     {{ else }}
     <li class="taxonomy-empty">{{ site.Params.label_taxonomy_empty | default "아직 카테고리가 없습니다." }}</li>

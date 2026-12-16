@@ -1,0 +1,14 @@
+{{- /*
+  카테고리 설명 (2026-12-16). 입력: 페이지. 반환: 표시할 설명 문자열.
+  페이지 front matter에 description이 있으면 그대로 쓰고, 없고 카테고리 term 페이지이며
+  그 언어의 site.Params.category_descriptions 표에 URL 슬러그가 있으면 그 설명을 돌려준다.
+  content/categories/<term>/_index.ko.md 방식은 en/ko term 짝을 깨므로 쓰지 않는다.
+*/ -}}
+{{- $d := .Description -}}
+{{- if and (not $d) (eq .Kind "term") (eq .Data.Plural "categories") -}}
+  {{- with site.Params.category_descriptions -}}
+    {{- $slug := path.Base (strings.TrimSuffix "/" $.RelPermalink) -}}
+    {{- with index . $slug }}{{ $d = . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $d -}}

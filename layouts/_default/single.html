@@ -94,6 +94,7 @@
     {{- $schema := dict -}}
     {{- if eq $mt "news" -}}
       {{- $schema = merge $article (dict "@type" "NewsArticle") -}}
+      {{- with $catPage }}{{ $schema = merge $schema (dict "articleSection" (partial "term-title.html" .)) }}{{ end -}}
       {{- with .Params.news -}}
         {{- with .dateline }}{{ $schema = merge $schema (dict "dateline" .) }}{{ end -}}
         {{- /*
@@ -165,10 +166,15 @@
       {{- end -}}
       {{- $schema = $lb -}}
     {{- else if eq $mt "webpage" -}}
-      {{- $schema = dict "@context" "https://schema.org" "@type" "WebPage" "name" .Title
+      {{- $pageType := "WebPage" -}}
+      {{- with .File -}}
+        {{- if eq .ContentBaseName "about" }}{{ $pageType = "AboutPage" }}{{ else if eq .ContentBaseName "contact" }}{{ $pageType = "ContactPage" }}{{ end -}}
+      {{- end -}}
+      {{- $schema = dict "@context" "https://schema.org" "@type" $pageType "name" .Title
             "description" (.Description | default (.Summary | plainify)) "url" .Permalink
             "inLanguage" (site.Language.Locale | default site.Language.Lang)
             "isPartOf" (dict "@type" "WebSite" "@id" (printf "%s#website" site.Home.Permalink) "name" site.Title "url" site.Home.Permalink) -}}
+      {{- if eq $pageType "AboutPage" }}{{ $schema = merge $schema (dict "mainEntity" $org) }}{{ end -}}
     {{- end }}
     <script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>
     {{ if $catPage }}
@@ -204,10 +210,12 @@
         "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
         "inLanguage" (site.Language.Lang)
         "mainEntityOfPage" .Permalink
+        "url" .Permalink
         "keywords" (delimit (.Keywords | default slice) ", ")
         "author" (dict "@type" "Person" "name" (site.Params.author | default site.Title))
         "publisher" (partial "jsonld-org.html" .)
     -}}
+    {{- with $catPage }}{{ $bp = merge $bp (dict "articleSection" (partial "term-title.html" .)) }}{{ end -}}
     {{- /* F15: 값이 없으면 키 자체를 생략 — 빈 문자열을 송출하지 않는다 */ -}}
     {{- with site.Params.author_url }}{{ $bp = merge $bp (dict "author" (dict "url" .)) }}{{ end -}}
     {{- /* 저자 엔티티 연결(2026-12-14) — 사이트 설정에 author_id·author_same_as가 있을 때만 낸다(값은 사이트 hugo.toml) */ -}}
@@ -219,12 +227,17 @@
           "@type" "ImageObject" "url" (. | absURL) "width" $d.w "height" $d.h)) }}{{ end }}
     <script type="application/ld+json">{{ $bp | jsonify | safeJS }}</script>
     {{ else }}
+    {{- $wpType := "WebPage" -}}
+    {{- with .File -}}
+      {{- if eq .ContentBaseName "about" }}{{ $wpType = "AboutPage" }}{{ else if eq .ContentBaseName "contact" }}{{ $wpType = "ContactPage" }}{{ end -}}
+    {{- end -}}
     {{- $wp := dict
         "@context" "https://schema.org"
-        "@type" (cond (eq .File.ContentBaseName "about") "AboutPage" "WebPage")
+        "@type" $wpType
         "name" .Title
         "inLanguage" (site.Language.Lang)
         "url" .Permalink
+        "isPartOf" (dict "@id" (printf "%s#website" site.Home.Permalink))
     -}}
     {{- with .Description }}{{ $wp = merge $wp (dict "description" .) }}{{ end }}
     {{- /* 소개 페이지의 주인공 = 저자(2026-12-14, GEO D3) — author_id가 설정된 사이트만. 같은 @id를 글 author가 가리킨다 */ -}}
