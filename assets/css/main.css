@@ -552,7 +552,9 @@ details.sources li:last-child { margin-bottom: 0; }
 /* ── Term chips (post detail, show_term_chips 게이트) ──────────── */
 .post-terms { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.25rem 0 0; }
 .term-chip { font-size: 0.8rem; padding: 0.25rem 0.65rem; background: var(--surface-chip); border-radius: 999px; color: var(--text-nav); text-decoration: none; }
-.term-chip:hover { background: var(--surface-chip-hover); color: var(--link); }
+a.term-chip:hover { background: var(--surface-chip-hover); color: var(--link); }
+/* 글이 1편뿐인 키워드(partials/term-is-listed.html) — 링크가 아니라 글자만 */
+span.term-chip { background: none; color: var(--text-muted); }
 
 /* ── 글별 AI 일러스트 히어로 (show_hero 게이트, Syndicator D15) ── */
 .post-hero { margin: 1.1rem 0 1.4rem; }

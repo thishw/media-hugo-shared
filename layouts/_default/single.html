@@ -257,7 +257,7 @@
     {{- if site.Params.show_term_chips }}
 <div class="post-terms">
   {{ range .GetTerms "categories" }}<a class="term-chip" href="{{ .RelPermalink }}">{{ partial "term-title.html" . }}</a>{{ end }}
-  {{ if site.Taxonomies.keywords }}{{ range .GetTerms "keywords" }}<a class="term-chip" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}
+  {{ if site.Taxonomies.keywords }}{{ range .GetTerms "keywords" }}{{ if partial "term-is-listed.html" . }}<a class="term-chip" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ else }}<span class="term-chip">{{ .Title }}</span>{{ end }}{{ end }}{{ end }}
 </div>
     {{- end }}
   </div>

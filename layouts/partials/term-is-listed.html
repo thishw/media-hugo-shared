@@ -1,0 +1,5 @@
+{{- /*
+  키워드를 링크로 낼지의 기준 — 글이 2편 이상인 term만. 인자: term 페이지.
+  키워드 목록(partials/paginator.html)과 글 아래 칩(_default/single.html)이 함께 쓴다.
+*/ -}}
+{{- return ge (len .Pages) 2 -}}
