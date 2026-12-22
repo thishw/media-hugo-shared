@@ -13,9 +13,9 @@
 {{- else if in (slice "section" "term") .Kind -}}
   {{- $pager = .Paginate .Pages -}}
 {{- else if and (eq .Kind "taxonomy") (eq .Data.Plural "keywords") -}}
-  {{- /* 키워드는 자동 부여라 단발 term이 대다수 — 2편 이상만 목록에 낸다(taxonomy.html) */ -}}
+  {{- /* 키워드는 자동 부여라 단발 term이 대다수 — 목록에 낼 기준은 term-is-listed.html(글 칩과 공유) */ -}}
   {{- $termPages := slice -}}
-  {{- range .Data.Terms.ByCount }}{{ if ge .Count 2 }}{{ $termPages = $termPages | append .Page }}{{ end }}{{ end -}}
+  {{- range .Data.Terms.ByCount }}{{ if partial "term-is-listed.html" .Page }}{{ $termPages = $termPages | append .Page }}{{ end }}{{ end -}}
   {{- if $termPages }}{{ $pager = .Paginate $termPages 50 }}{{ end -}}
 {{- end -}}
 {{- return $pager -}}
