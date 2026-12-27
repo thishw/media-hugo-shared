@@ -4,6 +4,14 @@
 
 {{ with site.Params.author }}{{ if site.Params.byline_is_editor }}{{ site.Params.label_byline }}{{ else }}Author{{ end }}: {{ . }}
 {{ end }}
+{{/* 장기 데이터 페이지(/data 섹션)가 있는 사이트만 낸다. 글보다 먼저 둔다 — 수치를 찾는 쪽이
+     낱개 기사보다 누적 표를 먼저 만나게 한다. 섹션이 없으면 출력은 그대로다. */ -}}
+{{ with site.GetPage "/data" }}{{ with .RegularPages -}}
+## {{ cond (eq site.Language.Lang "ko") "데이터" "Data" }}
+{{ range . }}
+- [{{ .Title }}]({{ .Permalink }}): {{ .Description }}{{ end }}
+
+{{ end }}{{ end -}}
 ## {{ site.Params.label_llms_posts_heading | default "글 목록" }}
 {{ range where site.RegularPages "Section" "posts" }}
 - [{{ .Title }}]({{ .Permalink }}): {{ .Description }}{{ end }}
