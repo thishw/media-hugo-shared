@@ -1,0 +1,44 @@
+{{ define "main" }}
+{{- $isKo := eq site.Language.Lang "ko" -}}
+<style>
+.data-index-list { list-style: none; padding: 0; margin: 1.5rem 0 2.5rem; display: grid; gap: 1.5rem; }
+.data-index-item { padding: 1.25rem 0; border-top: 1px solid var(--border-light); }
+.data-index-item:last-child { border-bottom: 1px solid var(--border-light); }
+.data-index-item h2 { margin: 0 0 0.45rem; font-size: 1.25rem; line-height: 1.35; }
+.data-index-item h2 a { color: var(--text-strong); text-decoration: none; }
+.data-index-item h2 a:hover { color: var(--link); text-decoration: underline; }
+.data-index-summary { margin: 0 0 0.5rem; color: var(--text); line-height: 1.65; }
+.data-index-meta { margin: 0; font-size: 0.85rem; color: var(--text-meta); }
+</style>
+<nav class="breadcrumb" aria-label="breadcrumb">
+  <a href="{{ site.Home.RelPermalink }}">{{ site.Params.label_home | default "Home" }}</a>
+  <span class="crumb-sep">›</span> <span>{{ .Title }}</span>
+</nav>
+<script type="application/ld+json">
+{{ dict
+    "@context" "https://schema.org"
+    "@type" "BreadcrumbList"
+    "itemListElement" (slice
+      (dict "@type" "ListItem" "position" 1 "name" (site.Params.label_home | default "Home") "item" site.Home.Permalink)
+      (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink))
+  | jsonify | safeJS }}
+</script>
+<h1>{{ .Title }}</h1>
+{{ with .Content }}<div class="content data-index-intro">{{ . }}</div>{{ end }}
+{{ with .RegularPages.ByTitle }}
+<ul class="data-index-list">
+  {{ range . }}
+  <li class="data-index-item">
+    <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+    {{- $summary := .Params.summary_md | default .Description -}}
+    {{- with $summary }}
+    <p class="data-index-summary">{{ . | markdownify }}</p>
+    {{- end }}
+    {{- with .Lastmod }}
+    <p class="data-index-meta">{{ cond $isKo "최종 갱신" "Updated" }} <time datetime="{{ .Format "2006-01-02" }}">{{ .Format (site.Params.date_format | default "2006-01-02") }}</time></p>
+    {{- end }}
+  </li>
+  {{ end }}
+</ul>
+{{ end }}
+{{ end }}
