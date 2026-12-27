@@ -22,7 +22,7 @@
     </a>
   </article>
   {{ $gridPages = after 1 $gridPages }}
-{{ end }}
+{{ end }}{{ if eq $paginator.PageNumber 1 }}{{ partial "home-data-section.html" . }}{{ end }}
 
 {{ with $gridPages }}
 <div class="magazine-grid">

@@ -1,0 +1,30 @@
+{{- $dataSection := site.GetPage "/data" -}}
+{{- with $dataSection -}}
+  {{- $dataPages := .RegularPages.ByTitle -}}
+  {{- if gt (len $dataPages) 0 -}}
+    {{- $isKo := eq site.Language.Lang "ko" -}}
+<style>
+.home-data-section{margin:0 0 2.25rem;padding:1.25rem 1.5rem;border:1px solid var(--border-light);border-radius:8px;background:var(--surface-panel)}
+.home-data-section .magazine-category-header{margin-bottom:.85rem}
+.home-data-items{display:grid;gap:1rem}
+.home-data-item p{margin:0;color:var(--text);font-size:.96rem;line-height:1.68}
+.home-data-item-title{font-weight:700;color:var(--text-strong);text-decoration:none}
+.home-data-item-title:hover{color:var(--link);text-decoration:underline}
+.home-data-item-meta{display:inline-block;margin-left:.35rem;color:var(--text-meta);font-size:.82rem;white-space:nowrap}
+@media(max-width:600px){.home-data-section{padding:1rem 1.1rem}}
+</style>
+<section class="home-data-section" aria-label="{{ .Title }}">
+  <header class="magazine-category-header">
+    <h2>{{ .Title }}</h2>
+    <a href="{{ .RelPermalink }}">{{ site.Params.label_view_all | default "View all →" }}</a>
+  </header>
+  <div class="home-data-items">
+    {{- range $dataPages }}
+    <div class="home-data-item">
+      <p><a class="home-data-item-title" href="{{ .RelPermalink }}">{{ .Title }}</a> — {{ with .Params.summary_md }}{{ . | markdownify }}{{ else }}{{ .Description }}{{ end }}{{ with .Lastmod }} <span class="home-data-item-meta">(<time datetime="{{ .Format "2006-01-02" }}">{{ .Format (site.Params.date_format | default "2006-01-02") }}</time>)</span>{{ end }}</p>
+    </div>
+    {{- end }}
+  </div>
+</section>
+  {{- end -}}
+{{- end -}}
