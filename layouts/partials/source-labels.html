@@ -1,0 +1,84 @@
+{{- /*
+  source-labels.html — 출처 코드명(front matter news.source_names) → 표시 이름.
+  반환값: dict "en" <영문 표> "label" <현재 언어에서 쓸 표>.
+  영문 표는 This-HW/syndicator의 src/syndicator/ingest/sources.py에서 카탈로그 display_name과
+  EXTRACTED_SOURCE_DISPLAY_NAMES를 복사했다. 출처명이나 키를 바꿀 때 두 곳을 함께 갱신한다.
+  기업 재무 보고서는 dart_disclosure 키를 사용한다. 표에 없는 키는 그대로 표시한다.
+  한국어 표는 여기가 정본이다(2026-12-27) — 없는 키는 영문 이름을 쓴다.
+*/ -}}
+{{- $en := dict
+      "dart_disclosure" "DART (Financial Supervisory Service)"
+      "dart.fss.or.kr" "DART (Financial Supervisory Service)"
+      "Wikipedia" "Wikipedia"
+      "kofic.or.kr" "Korean Film Council"
+      "mofe.go.kr" "Ministry of Economy and Finance"
+      "mohw.go.kr" "Ministry of Health and Welfare"
+      "mfds.go.kr" "Ministry of Food and Drug Safety"
+      "mcst.go.kr" "Ministry of Culture, Sports and Tourism"
+      "fsc.go.kr" "Financial Services Commission"
+      "fsc_stock_price" "Financial Services Commission (Stock Price Data)"
+      "gov_press_mofe" "Ministry of Economy and Finance"
+      "gov_press_mohw" "Ministry of Health and Welfare"
+      "gov_press_mfds" "Ministry of Food and Drug Safety"
+      "gov_press_mss" "Ministry of SMEs and Startups"
+      "tourapi_eng" "Korea Tourism Organization (TourAPI)"
+      "mois_restaurant" "Ministry of the Interior and Safety (Local Licensing Data)"
+      "kobis_boxoffice" "KOBIS (Korean Film Council)"
+      "kopis_performance" "KOPIS (Korea Arts Management Service)"
+      "dart_digest" "DART weekly filing digest (FSS)"
+      "bok_rate_digest" "Bank of Korea (ECOS)"
+      "gov_press_mcst" "Ministry of Culture, Sports and Tourism"
+      "naver_news_api" "Naver News"
+      "rss_yna_econ" "Yonhap News Agency"
+      "rss_hankyung" "The Korea Economic Daily"
+      "rss_mk" "Maeil Business Newspaper"
+      "rss_chosunbiz" "ChosunBiz"
+      "rss_hitnews" "HitNews"
+      "gov_press_fsc" "Financial Services Commission"
+      "rss_newsen" "Newsen"
+      "rss_mydaily_star" "MyDaily (Star)"
+      "rss_mydaily_music" "MyDaily (Music)"
+      "rss_mydaily_movie" "MyDaily (Movie)"
+      "rss_hankyung_entertainment" "The Korea Economic Daily (Entertainment)"
+      "rss_newsis_entertain" "Newsis (Entertainment)"
+      "rss_newsis_culture" "Newsis (Culture)" -}}
+{{- $label := $en -}}
+{{- if eq site.Language.Lang "ko" -}}
+  {{- $label = merge $en (dict
+        "dart_disclosure" "금융감독원 전자공시시스템(DART)"
+        "dart.fss.or.kr" "금융감독원 전자공시시스템(DART)"
+        "kofic.or.kr" "영화진흥위원회"
+        "mofe.go.kr" "재정경제부"
+        "mohw.go.kr" "보건복지부"
+        "mfds.go.kr" "식품의약품안전처"
+        "mcst.go.kr" "문화체육관광부"
+        "fsc.go.kr" "금융위원회"
+        "fsc_stock_price" "금융위원회(주식시세정보)"
+        "gov_press_mofe" "재정경제부"
+        "gov_press_mohw" "보건복지부"
+        "gov_press_mfds" "식품의약품안전처"
+        "gov_press_mss" "중소벤처기업부"
+        "tourapi_eng" "한국관광공사(TourAPI)"
+        "mois_restaurant" "행정안전부(지방행정 인허가 데이터)"
+        "kobis_boxoffice" "영화관입장권통합전산망(KOBIS)"
+        "kopis_performance" "공연예술통합전산망(KOPIS)"
+        "dart_digest" "DART 주간 공시 집계(금융감독원)"
+        "bok_rate_digest" "한국은행 경제통계시스템(ECOS)"
+        "gov_press_mcst" "문화체육관광부"
+        "naver_news_api" "네이버 뉴스"
+        "rss_yna_econ" "연합뉴스"
+        "rss_hankyung" "한국경제"
+        "rss_mk" "매일경제"
+        "rss_chosunbiz" "조선비즈"
+        "rss_hitnews" "히트뉴스"
+        "gov_press_fsc" "금융위원회"
+        "rss_newsen" "뉴스엔"
+        "rss_mydaily_star" "마이데일리(스타)"
+        "rss_mydaily_music" "마이데일리(음악)"
+        "rss_mydaily_movie" "마이데일리(영화)"
+        "rss_hankyung_entertainment" "한국경제(연예)"
+        "rss_newsis_entertain" "뉴시스(연예)"
+        "rss_newsis_culture" "뉴시스(문화)") -}}
+{{- end -}}
+{{- with site.Params.source_display_names }}{{ $label = merge $label . }}{{ end -}}
+{{- return dict "en" $en "label" $label -}}

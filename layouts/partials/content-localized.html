@@ -1,0 +1,28 @@
+{{- /*
+  content-localized.html — .Content를 그대로 내되, 한국어 뉴스 글의 출처 목록만 한국어 이름으로 바꾼다.
+  엔진은 ko판에도 en판과 같은 출처 블록(<details class="sources">)을 붙이고, 2026-12-15 이전 글은
+  요약줄 라벨까지 영어다. 글 파일을 고치면 내용이 안 바뀐 글의 수정일(enableGitInfo)이 바뀌므로
+  렌더할 때 바꾼다. 본문은 건드리지 않는다(블록 안의 이름과 라벨만).
+*/ -}}
+{{- $html := .Content -}}
+{{- if and (eq site.Language.Lang "ko") .Params.news -}}
+  {{- $open := `<details class="sources">` -}}
+  {{- $parts := split $html $open -}}
+  {{- if eq (len $parts) 2 -}}
+    {{- $labels := partialCached "source-labels.html" . site.Language.Lang -}}
+    {{- $tail := index $parts 1 -}}
+    {{- range findRESubmatch `<summary>(?:Sources|출처) \((\d+)\) — ([^<]+)</summary>` $tail 1 -}}
+      {{- $names := slice -}}
+      {{- range $name := split (index . 2) " · " -}}
+        {{- $local := $name -}}
+        {{- range $key, $en := $labels.en }}{{ if eq $en $name }}{{ $local = index $labels.label $key }}{{ end }}{{ end -}}
+        {{- $names = $names | append $local -}}
+        {{- $tail = replace $tail (printf `">%s</a>` $name) (printf `">%s</a>` $local) -}}
+        {{- $tail = replace $tail (printf `<li>%s` $name) (printf `<li>%s` $local) -}}
+      {{- end -}}
+      {{- $tail = replace $tail (index . 0) (printf `<summary>출처 (%s) — %s</summary>` (index . 1) (delimit $names " · ")) -}}
+    {{- end -}}
+    {{- $html = printf "%s%s%s" (index $parts 0) $open $tail | safeHTML -}}
+  {{- end -}}
+{{- end -}}
+{{- $html -}}
