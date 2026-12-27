@@ -1,8 +1,12 @@
 {{- /*
-  content-localized.html — .Content를 그대로 내되, 한국어 뉴스 글의 출처 목록만 한국어 이름으로 바꾼다.
-  엔진은 ko판에도 en판과 같은 출처 블록(<details class="sources">)을 붙이고, 2026-12-15 이전 글은
-  요약줄 라벨까지 영어다. 글 파일을 고치면 내용이 안 바뀐 글의 수정일(enableGitInfo)이 바뀌므로
-  렌더할 때 바꾼다. 본문은 건드리지 않는다(블록 안의 이름과 라벨만).
+  content-localized.html — .Content를 그대로 내되, 뉴스 글의 출처 목록만 페이지 언어에 맞춘다.
+  - 한국어판: 엔진이 en판과 같은 출처 블록(<details class="sources">)을 붙이고, 2026-12-15 이전 글은
+    요약줄 라벨까지 영어다. 매체 이름과 라벨을 한국어로 바꾼다.
+  - 영문판: 이용 조건에 따른 출처 문구(«출처: …»)가 한국어뿐이다. 영문을 앞에 붙이고 원문은 남긴다
+    (공공누리 출처표시는 언어 제약이 없다). 문구는 This-HW/syndicator의 src/syndicator/ingest/sources.py
+    attribution 값과 같아야 한다. 표에 없는 문구는 원문 그대로 나간다.
+  글 파일을 고치면 내용이 안 바뀐 글의 수정일(enableGitInfo)이 바뀌므로 렌더할 때 바꾼다.
+  본문은 건드리지 않는다.
 */ -}}
 {{- $html := .Content -}}
 {{- if and (eq site.Language.Lang "ko") .Params.news -}}
@@ -22,6 +26,30 @@
       {{- end -}}
       {{- $tail = replace $tail (index . 0) (printf `<summary>출처 (%s) — %s</summary>` (index . 1) (delimit $names " · ")) -}}
     {{- end -}}
+    {{- $html = printf "%s%s%s" (index $parts 0) $open $tail | safeHTML -}}
+  {{- end -}}
+{{- else if and (eq site.Language.Lang "en") .Params.news -}}
+  {{- $open := `<details class="sources">` -}}
+  {{- $parts := split $html $open -}}
+  {{- if eq (len $parts) 2 -}}
+    {{- $tail := index $parts 1 -}}
+    {{- $attributions := dict
+          "금융감독원 전자공시시스템(DART)" "Financial Supervisory Service of Korea, DART"
+          "금융위원회 주식시세정보(공공데이터포털)" "Financial Services Commission of Korea, stock price data (data.go.kr)"
+          "재정경제부 보도자료, 공공누리 제1유형" "Ministry of Economy and Finance of Korea, press release, KOGL Type 1"
+          "보건복지부 보도자료, 공공누리 제1유형" "Ministry of Health and Welfare of Korea, press release, KOGL Type 1"
+          "식품의약품안전처 보도자료, 공공누리 제1유형" "Ministry of Food and Drug Safety of Korea, press release, KOGL Type 1"
+          "중소벤처기업부 보도자료, 공공누리 제1유형" "Ministry of SMEs and Startups of Korea, press release, KOGL Type 1"
+          "문화체육관광부 보도자료, 공공누리 제1유형" "Ministry of Culture, Sports and Tourism of Korea, press release, KOGL Type 1"
+          "행정안전부 지방행정 인허가 데이터(공공데이터포털)" "Ministry of the Interior and Safety of Korea, local licensing data (data.go.kr)"
+          "영화진흥위원회 영화관입장권통합전산망(KOBIS)" "Korean Film Council, KOBIS"
+          "예술경영지원센터 공연예술통합전산망(KOPIS)" "Korea Arts Management Service, KOPIS"
+          "(재)예술경영지원센터 공연예술통합전산망(KOPIS, www.kopis.or.kr), 연계 예매처 발권분 기준" "Korea Arts Management Service, KOPIS (www.kopis.or.kr), based on tickets issued by linked vendors"
+          "한국은행 경제통계시스템(ECOS)" "Bank of Korea, ECOS" -}}
+    {{- range $ko, $en := $attributions -}}
+      {{- $tail = replace $tail (printf "출처: %s" $ko) (printf "Source: %s / %s" $en $ko) -}}
+    {{- end -}}
+    {{- $tail = replace $tail "출처: ECOS(" "Source: Bank of Korea, ECOS(" -}}
     {{- $html = printf "%s%s%s" (index $parts 0) $open $tail | safeHTML -}}
   {{- end -}}
 {{- end -}}
