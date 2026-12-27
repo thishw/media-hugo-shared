@@ -97,47 +97,7 @@
       {{- with $catPage }}{{ $schema = merge $schema (dict "articleSection" (partial "term-title.html" .)) }}{{ end -}}
       {{- with .Params.news -}}
         {{- with .dateline }}{{ $schema = merge $schema (dict "dateline" .) }}{{ end -}}
-        {{- /*
-          This-HW/syndicator의 src/syndicator/ingest/sources.py에서 카탈로그 display_name과
-          EXTRACTED_SOURCE_DISPLAY_NAMES를 복사했다. 출처명이나 키를 바꿀 때 두 곳을 함께 갱신한다.
-          기업 재무 보고서는 dart_disclosure 키를 사용한다. 맵에 없는 키는 그대로 표시한다.
-        */ -}}
-        {{- $sourceLabels := dict
-              "dart_disclosure" "DART (Financial Supervisory Service)"
-              "dart.fss.or.kr" "DART (Financial Supervisory Service)"
-              "Wikipedia" "Wikipedia"
-              "kofic.or.kr" "Korean Film Council"
-              "mofe.go.kr" "Ministry of Economy and Finance"
-              "mohw.go.kr" "Ministry of Health and Welfare"
-              "mfds.go.kr" "Ministry of Food and Drug Safety"
-              "mcst.go.kr" "Ministry of Culture, Sports and Tourism"
-              "fsc.go.kr" "Financial Services Commission"
-              "fsc_stock_price" "Financial Services Commission (Stock Price Data)"
-              "gov_press_mofe" "Ministry of Economy and Finance"
-              "gov_press_mohw" "Ministry of Health and Welfare"
-              "gov_press_mfds" "Ministry of Food and Drug Safety"
-              "tourapi_eng" "Korea Tourism Organization (TourAPI)"
-              "mois_restaurant" "Ministry of the Interior and Safety (Local Licensing Data)"
-              "kobis_boxoffice" "KOBIS (Korean Film Council)"
-              "kopis_performance" "KOPIS (Korea Arts Management Service)"
-              "dart_digest" "DART weekly filing digest (FSS)"
-              "bok_rate_digest" "Bank of Korea (ECOS)"
-              "gov_press_mcst" "Ministry of Culture, Sports and Tourism"
-              "naver_news_api" "Naver News"
-              "rss_yna_econ" "Yonhap News Agency"
-              "rss_hankyung" "The Korea Economic Daily"
-              "rss_mk" "Maeil Business Newspaper"
-              "rss_chosunbiz" "ChosunBiz"
-              "rss_hitnews" "HitNews"
-              "gov_press_fsc" "Financial Services Commission"
-              "rss_newsen" "Newsen"
-              "rss_mydaily_star" "MyDaily (Star)"
-              "rss_mydaily_music" "MyDaily (Music)"
-              "rss_mydaily_movie" "MyDaily (Movie)"
-              "rss_hankyung_entertainment" "The Korea Economic Daily (Entertainment)"
-              "rss_newsis_entertain" "Newsis (Entertainment)"
-              "rss_newsis_culture" "Newsis (Culture)" -}}
-        {{- with site.Params.source_display_names }}{{ $sourceLabels = merge $sourceLabels . }}{{ end -}}
+        {{- $sourceLabels := (partialCached "source-labels.html" . site.Language.Lang).label -}}
         {{- $names := .source_names | default slice -}}{{- $citations := slice -}}{{- $seenUrls := slice -}}
         {{- range $i, $u := (.source_urls | default slice) -}}
           {{- if not (in $seenUrls $u) -}}
@@ -252,7 +212,7 @@
     {{- end }}
   </header>
   <div class="content">
-    {{ .Content }}
+    {{ partial "content-localized.html" $ }}
     {{- if eq .Section "posts" }}{{ partial "disclaimer.html" . }}{{- end }}
     {{- if site.Params.show_term_chips }}
 <div class="post-terms">
